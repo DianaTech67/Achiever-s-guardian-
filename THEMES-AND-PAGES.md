@@ -2,6 +2,8 @@
 
 ## Final presentation polish
 
+The Female theme was subsequently softened from near-white to warm cream/peach-blush. This includes the header, sidebar, bottom navigation, page backgrounds, reading cards, forms and photo frames. Small decorative Labubu cutouts were added to the header, banners and sidebar, away from interactive controls and lesson text. They are hidden in Male appearance. The cutout was sourced rather than generated; see ASSET-CREDITS.md.
+
 The visible options are now **Female** and **Male**. Male uses a charcoal/black base, warm-gray gradients, stone surfaces, cream buttons and restrained blue-gray accents. It no longer uses navy as its main surface colour. The existing saved appearance preference is preserved. Female retains the pink/lilac design.
 
 `node build-presentation-app.mjs` creates `../Archievers-Guardian.html`: a single-file, offline presentation copy embedding all photos, fonts, styles and scripts. `node check-presentation-app.mjs` runs its page and theme logic without a server. The portable copy does not need live account connections; external source links still require internet. Browser visuals remain unverified because of the saved permission restriction.

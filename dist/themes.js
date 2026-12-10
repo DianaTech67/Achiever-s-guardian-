@@ -1,5 +1,8 @@
 'use strict';
 const LOOK_KEY='archievers-guardian-look';
+const LABUBU_SRC='assets/labubu-pink.png';
+function labubuCharm(extra=''){return `<span class="labubu-charm ${extra}" aria-hidden="true"><img src="${LABUBU_SRC}" alt="" loading="lazy"></span>`;}
+
 const LOOK_PHOTOS={
 girl:{home:'assets/pink-study.jfif',library:'assets/girl-classroom.jpeg',ask:'assets/study-mood.jfif',lab:'assets/girl-desk.jpeg',plan:'assets/lilac-desk.jfif',back:'assets/lilac-desk.jfif',front:'assets/study-mood.jfif'},
 boy:{home:'assets/boy-desk.jpeg',library:'assets/boy-books.jpeg',ask:'assets/boy-reading.jpeg',lab:'assets/boy-desk.jpeg',plan:'assets/boy-library.jpeg',back:'assets/boy-headphones.jpeg',front:'assets/boy-reading.jpeg'}
@@ -13,7 +16,7 @@ ask:{eyebrow:'ASK & LEARN',title:'A little stuck? Start here.',subtitle:'Bring t
 lab:{eyebrow:'THE PRACTICAL LAB',title:'Make the science click.',subtitle:'Try the controls, record your evidence, and explain what it shows.',note:'curiosity is a good look.',boyTitle:'Test it. Track it. Explain it.'},
 plan:{eyebrow:'MY REVISION PLAN',title:'Big goals. Small study dates.',subtitle:'Build a routine around the time you actually have. Then take it one session at a time.',note:'a little structure, a lot of possibility.',boyTitle:'Set the plan. Put in the work.'}
 };
-function pageHero(key){const p=PAGE_BRIEFS[key];return `<header class="page-hero page-hero-${key}" style="--scene:var(--photo-${key})"><div class="page-hero-copy"><span class="page-eyebrow">${p.eyebrow}</span><h1><span class="girl-copy">${p.title}</span><span class="boy-copy">${p.boyTitle}</span></h1><p>${p.subtitle}</p></div><span class="page-note">${p.note}</span></header>`;}
+function pageHero(key){const p=PAGE_BRIEFS[key];return `<header class="page-hero page-hero-${key}" style="--scene:var(--photo-${key})"><div class="page-hero-copy"><span class="page-eyebrow">${p.eyebrow}${labubuCharm('banner-labubu')}</span><h1><span class="girl-copy">${p.title}</span><span class="boy-copy">${p.boyTitle}</span></h1><p>${p.subtitle}</p></div><span class="page-note">${p.note}</span></header>`;}
 function photoStory(key,title,body){return `<section class="photo-story"><img data-theme-photo="${key}" src="${LOOK_PHOTOS[currentLook][key]}" alt="${photoAlt(key)}" loading="lazy"><div class="photo-story-copy"><span class="photo-story-label">YOUR STUDY SPACE</span><h2>${title}</h2><p>${body}</p></div></section>`;}
 function themeChoices(){return `<div class="look-choices"><button type="button" class="look-choice girl-choice" data-look-choice="girl" aria-pressed="${currentLook==='girl'}"><span class="look-swatch girl-swatch" aria-hidden="true"></span><strong>Female</strong><span>Pink · lilac · notebook mood</span></button><button type="button" class="look-choice boy-choice" data-look-choice="boy" aria-pressed="${currentLook==='boy'}"><span class="look-swatch boy-swatch" aria-hidden="true"></span><strong>Male</strong><span>Charcoal · stone · blue accents</span></button></div>`;}
 function lookSettings(){return `<section class="panel look-settings"><p class="overline">MAKE IT FEEL LIKE YOU</p><h2>Your space. Your style.</h2><p>Choose the look you enjoy. Either style is available to every learner and changes the appearance across all pages.</p>${themeChoices()}<p class="notice">Your choice is saved on this browser. It does not change your subjects, notes, drafts or revision plan.</p></section>`;}
