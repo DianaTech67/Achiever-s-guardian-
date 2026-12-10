@@ -43,3 +43,7 @@ The current UNEB sample-release page was checked. Its linked subject papers use 
 The scenario update was checked in the browser: situation and data display, connected model response, saving and reloading a written draft, related-activity retrieval and downloadable activity file. The Biology writing page at 390 px had no document-level horizontal overflow and contained no radio-question controls. No browser-console errors were captured. Automated checks cover all eight scenario records, model/criteria presence, table shapes, safe draft rendering, equations, selected scenario calculations and offline dependencies. Final visual checks and deployment details are recorded in the release report.
 
 Before broad student use, return unresolved content approval and coverage decisions to the product lead and relevant teachers.
+
+## Photo design update
+
+The founder explicitly authorised publishing her three supplied photographs as app backgrounds and design imagery. Nunito and Caveat replace the formal typography. Scenario content is unchanged. Automated checks pass with all photos/fonts included in the offline cache. The fresh visual browser check was blocked by declined origin permission, so the new layout remains visually unverified; see PHOTO-DESIGN-RELEASE.md.

@@ -41,7 +41,7 @@ The initial hosted Site is private to its owner. A teacher or assessor may not b
 
 ## Visual direction and connecting tools
 
-The founder supplied three study-space references. The revised interface uses soft blush, lilac, white and charcoal, paper-like sections, serif headings and an HTML/CSS notebook panel inspired by the references. The supplied photographs are not included in the published app. No new image was generated or AI-restyled in this revision.
+The founder supplied three study-space references. The current interface uses all three founder-supplied photos as authorised backgrounds and moodboard imagery, pink and purple accents, rounded Nunito text and handwritten Caveat accents. The photos are copied unchanged; no image was AI-generated or restyled. See PHOTO-DESIGN-RELEASE.md for the current scope and verification.
 
 Google Drive and Canva were recommended as authoring connections. Their installation/connection is not confirmed. Student-facing image generation requires a separate backend/API integration and is not enabled. See [integration options](INTEGRATIONS.md).
 

@@ -10,7 +10,7 @@ Use teacher-like guidance suited to Uganda’s new lower-secondary curriculum: r
 | --- | --- | --- |
 | Google Drive plugin | Locate teacher-provided notes and syllabuses, manage reviewed drafts and collect subject-teacher comments in source documents. | Available in the plugin directory; not installed or connected at time of recommendation. |
 | Canva plugin | Refine a reference-led visual style, edit designs and prepare diagram layouts. It exposes design-editing and image-generation tools. | Available; not installed or connected at time of recommendation. Requires a Canva account; image/design generation can use Canva credits. |
-| Native image-generation tool in this chat | Generate or edit a visual using the founder’s references when she provides them and requests the asset. | Available for authoring; no generated imagery used. Three reference photos informed the design, and the original photos remain excluded from the deployed app. |
+| Native image-generation tool in this chat | Generate or edit a visual using the founder’s references when she provides them and requests the asset. | Available for authoring; no generated imagery used. The founder authorised publication of all three original photos as backgrounds and design assets; no generated images were used. |
 | Sites | Build and host the working website. | Already in use. Audience remains private to the owner. |
 
 Installing an authoring plugin in Codex does not automatically expose its capabilities to students on the website. A plugin connection and a production app integration have different credentials, permissions and runtime requirements.
@@ -41,3 +41,7 @@ Teacher-supplied documents should be checked for programme, subject, date and ap
 - [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation): generation, edits, reference images and limitations in text placement and composition.
 - [NCDC Biology sample assessment guidance](https://www.ncdc.go.ug/wp-content/uploads/2024/02/NCDC-Biology-Sample-Assessment-Items-S1-S2-2022.pdf): examples of context, task, support information and extended-response criteria. This is S1–S2 design guidance, not a universal S4 examination template.
 - [UNEB sample-paper release](https://uneb.ac.ug/2024/03/26/nlsc_sample_papers/): official lower-secondary sample materials. Linked RAR downloads could not be opened by the browsing tool in this revision, so no claim is made that their internal papers were inspected.
+
+## Current decision
+
+The founder stated she does not have the service accounts and asked to leave connections aside. No external account connections or student-facing image-generation service is enabled. The current release focuses on her authorised photo backgrounds, typography and existing learning features.
