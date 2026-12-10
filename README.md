@@ -1,5 +1,9 @@
 # Archiever’s Guardian
 
+For the presentation, open the single file **Archievers-Guardian.html** in the project’s parent folder. It contains the complete app, photos, fonts and both appearances and needs no server or installation. The accompanying **PRESENTATION-START-HERE.txt** explains the demonstration. The live website remains the same product and URL.
+
+The final appearance labels are **Female** and **Male**. Male now uses black, charcoal, warm gray and cream with restrained blue accents. `node build-presentation-app.mjs` rebuilds the single-file copy; `node check-presentation-app.mjs` checks its page and appearance logic.
+
 A student-led, phone-friendly revision notebook for Ugandan Senior Four candidates. Brand spelling follows the founder’s choice. Submission target: 11 December 2026, 4 p.m. Africa/Kampala.
 
 ## Run and use

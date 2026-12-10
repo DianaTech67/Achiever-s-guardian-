@@ -1,5 +1,11 @@
 # Five designed pages and a saved appearance setting
 
+## Final presentation polish
+
+The visible options are now **Female** and **Male**. Male uses a charcoal/black base, warm-gray gradients, stone surfaces, cream buttons and restrained blue-gray accents. It no longer uses navy as its main surface colour. The existing saved appearance preference is preserved. Female retains the pink/lilac design.
+
+`node build-presentation-app.mjs` creates `../Archievers-Guardian.html`: a single-file, offline presentation copy embedding all photos, fonts, styles and scripts. `node check-presentation-app.mjs` runs its page and theme logic without a server. The portable copy does not need live account connections; external source links still require internet. Browser visuals remain unverified because of the saved permission restriction.
+
 The founder requested dedicated photographic designs for Notebook, Subjects, Ask & Learn, Practical Lab and My Plan, plus clearly distinct Girl and Boy styles using her supplied pictures. These are appearance choices available to any learner, not personal gender data collected by the product.
 
 ## Page layouts
