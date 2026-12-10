@@ -35,6 +35,8 @@ These are project workflow roles. The current implementation was produced by one
 
 ## Founder’s subsequent direction
 
+The founder later requested designed pages for all five main destinations and a saved Girl/Boy appearance choice. She supplied further images for each look. The current implementation changes photos, palettes and panel styles across the app, keeps learning content shared, and does not infer or store a learner’s gender. Boy style uses black/navy and blue; Girl style uses pink/lilac. The setting is separate from progress and does not reload an open draft or lab session. See THEMES-AND-PAGES.md.
+
 Replace recall-led practice with scenario activities and connected written responses. Each lesson now presents an original situation, evidence, expected output, reasoning guidance, a writing workspace, an example extended response, self-review criteria and a transfer task. The response format follows the subject: paragraphs can incorporate calculations, tables, diagrams or letter/report conventions. No automatic essay grade is claimed.
 
 Three supplied photographs establish a reference-led study aesthetic: real notebooks and stationery, blush pink, lilac, charcoal details and calm study spaces. The founder subsequently authorised using the actual photos. They now appear in the background and collage, with Nunito and Caveat typography. No image generation or restyling was used. Readability on lesson pages takes priority over decorative textures.

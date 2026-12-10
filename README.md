@@ -41,6 +41,12 @@ The initial hosted Site is private to its owner. A teacher or assessor may not b
 
 ## Visual direction and connecting tools
 
+### Current page designs and appearance setting
+
+Notebook, Subjects, Ask & Learn, Practical Lab and My Plan each have a photographic cover and task-specific layout. Use the **Girl style / Boy style** button at the top, or **Shared phone & settings**, to choose the appearance. Girl style uses pink, lilac and the supplied feminine study photos. Boy style uses black/navy, blue and the newly supplied dark study photos. Either is available to every learner. The preference is saved on the browser and changes the whole app without reloading or clearing work.
+
+See [page and theme details](THEMES-AND-PAGES.md). Run `node check-themes.mjs` alongside `node check.mjs` for the added behaviour checks. A renewed browser review was attempted after the founder approved it, but a saved browser setting still denied the origin. The latest visual layout therefore needs a manual phone review.
+
 The founder supplied three study-space references. The current interface uses all three founder-supplied photos as authorised backgrounds and moodboard imagery, pink and purple accents, rounded Nunito text and handwritten Caveat accents. The photos are copied unchanged; no image was AI-generated or restyled. See PHOTO-DESIGN-RELEASE.md for the current scope and verification.
 
 Google Drive and Canva were recommended as authoring connections. Their installation/connection is not confirmed. Student-facing image generation requires a separate backend/API integration and is not enabled. See [integration options](INTEGRATIONS.md).
