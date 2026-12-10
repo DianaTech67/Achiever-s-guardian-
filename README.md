@@ -1,5 +1,7 @@
 # Archiever’s Guardian
 
+Latest update: six pages, including voice dictation, plus a renovated practical studio with 22 selectable activities, eight interactive 3D apparatus views, realistic reference imagery and practical-report writing. Existing colours and Male/Female settings are preserved. Read `LAB-AND-VOICE-RELEASE.md` for scope, checks and remaining verification. Speech recognition needs a supported browser and may use online processing; offline availability of revision content does not guarantee offline dictation.
+
 The Female appearance now uses warm cream and peach-blush backgrounds across the header, navigation, cards, forms and all pages. Small sourced pink Labubu accents appear only in decorative areas. See ASSET-CREDITS.md for the sticker source. The presentation app includes this update and the sticker for offline use.
 
 For the presentation, open the single file **Archievers-Guardian.html** in the project’s parent folder. It contains the complete app, photos, fonts and both appearances and needs no server or installation. The accompanying **PRESENTATION-START-HERE.txt** explains the demonstration. The live website remains the same product and URL.

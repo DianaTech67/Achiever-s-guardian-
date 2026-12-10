@@ -4,4 +4,8 @@
 - Study photographs: supplied and authorised by the student product lead.
 - Nunito and Caveat fonts: SIL Open Font License texts included in `dist/fonts` and embedded in the standalone app.
 
-No image was generated or edited in this update. The existing source image is displayed at small sizes using CSS; its origin beyond the source listing is not independently verified.
+The Labubu source image is displayed using CSS; its origin beyond the source listing is not independently verified.
+
+- Microphone photograph: [Shure SM58](https://commons.wikimedia.org/wiki/File:Shure_SM58.jpg), Iain Fergusson (Iainf); crop by Binksternet. [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/). Downloaded unchanged; CSS sizes and rotates its display on the Male dictation page. No endorsement is implied.
+- Realistic apparatus reference, `dist/assets/lab-apparatus.png`: generated with OpenAI image generation on 10 December 2026, following the founder's explicit permission for realistic AI lab imagery. Generation brief: landscape, photorealistic school laboratory bench; disconnected low-voltage battery, analog ammeter/voltmeter, resistor and leads at left; compound microscope with prepared slide, potato strips and beakers in the middle; filter funnel, paper, flask and sand-water mixture at right. Warm neutral light, physically plausible materials, no mains electricity, flame or decorative fantasy. The app explicitly identifies it as an AI-generated illustrative reference rather than a photograph, measurement or assembly instruction.
+- Three.js: 0.160.1, MIT, licence included in `dist/vendor/THREE-LICENSE.txt` and the standalone app.
