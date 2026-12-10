@@ -1,0 +1,38 @@
+# Product decisions
+
+## Founder’s brief
+
+The founder described losing notes (including stolen notes), difficulty following classroom explanations, and difficulty revising practicals without apparatus. These are firsthand insights from one student; broader demand has not been established by a survey.
+
+Her preferred experience is a cheerful but organised notebook, with notes, explanations, questions, guidance and a revision plan. Students may share phones and have limited data. The final chosen name is **Archiever’s Guardian**. The palette uses white, charcoal, soft pink and purple; yellow was explicitly rejected.
+
+## Priorities for the submission edition
+
+1. Recover access to starter learning notes and download a separate copy.
+2. Understand a topic through a small explanation, example and feedback.
+3. Rehearse practical reasoning with an interactive circuit and graph.
+4. Make and track a realistic revision plan.
+
+Full all-subject coverage remains the product vision. With the submission due on 11 December 2026 at 4 p.m. Kampala time, the first edition implements the learning flow with eight lessons rather than implying a complete course exists.
+
+## Team and responsibilities
+
+- **Student founder / product lead:** sets priorities, reviews the design, approves content and chooses release/sharing scope.
+- **Student Needs Researcher:** collects anonymous feedback, ranks evidenced needs and separates needs from willingness to pay.
+- **Revision Content Writer:** writes original explanations, examples, practice tasks and answer keys.
+- **Subject Content Reviewer:** verifies calculations, explanations, diagrams, syllabus fit and sources; sends unresolved questions to teachers and the founder.
+- **Digital Learning Designer:** organises the notebook and checks phone readability, controls and navigation.
+
+These are project workflow roles. The current implementation was produced by one AI assistant under the founder’s direction, not independently reviewed by a human team.
+
+## Open decisions for the product lead
+
+- Review the first working design and identify any wording or styling changes.
+- Decide how the assessor should access it: owner-operated demonstration, portable files, or a wider hosted audience.
+- Prioritise the next topics and electives using learner feedback and the subjects learners actually take.
+- Obtain review from relevant subject teachers before promoting the notes as checked study material.
+- Decide later whether to add a server-based AI tutor; this requires a service, operating-cost decisions and testing of accuracy and privacy.
+
+## Suggested short learner research
+
+Ask a few candidates without collecting names: What happened the last time you could not find notes? Which recent topic was hard to understand and why? Which practical step was difficult? What device and connection can you use? Watch each learner find a topic, answer one question and record a practical reading. Record observations separately from requests and assumptions. No pricing decision has been made.

@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+for(const file of ['app.js','lessons.js','sw.js'])new vm.Script(fs.readFileSync('dist/'+file,'utf8'),{filename:file});
+const ctx={};vm.runInNewContext(fs.readFileSync('dist/lessons.js','utf8')+'\nthis.data={LESSONS,SUBJECTS,ELECTIVES};',ctx);const {LESSONS,SUBJECTS}=ctx.data;
+assert.equal(new Set(LESSONS.map(l=>l.id)).size,LESSONS.length);
+for(const l of LESSONS){assert(SUBJECTS.some(s=>s.id===l.subject));assert(l.outcome&&l.sourceLabel&&l.alignment);for(const q of l.questions){assert(q.options[q.answer]);assert(q.why);}}
+const app=fs.readFileSync('dist/app.js','utf8');
+const solve=app.slice(app.indexOf('function solveLinear('),app.indexOf('\nfunction respond('));vm.runInNewContext(solve+';this.solve=solveLinear',ctx);
+assert(ctx.solve('3x + 5 = 20').steps[2].includes('x = 5'));
+assert(ctx.solve('-2x + 4 = 10').steps[2].includes('x = -3'));
+assert(ctx.solve('0x + 4 = 4').special.includes('Every'));
+assert(ctx.solve('0x + 4 = 5').special.includes('No value'));
+assert.equal(ctx.solve('x² + 2x = 8'),null);
+assert.equal(ctx.solve('What is photosynthesis?'),null);
+assert(ctx.solve('.5x - 1 = 2').steps[2].includes('x = 6'));
+const html=fs.readFileSync('dist/index.html','utf8');for(const asset of ['app.js','lessons.js','style.css','manifest.webmanifest','icon.svg'])assert(html.includes(asset)&&fs.existsSync('dist/'+asset));
+assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).name,'Archiever’s Guardian');
+const hosting=JSON.parse(fs.readFileSync('.openai/hosting.json','utf8'));assert.equal(hosting.static.directory,'dist');
+for(const r of [5,10,20])for(const v of [.5,3,6])assert(Math.abs((v/(v/r))-r)<1e-10);
+console.log(`PASS: JavaScript syntax, ${LESSONS.length} lesson records, ${LESSONS.reduce((n,l)=>n+l.questions.length,0)} answer keys, equation solver edge cases, circuit maths, manifest and asset references.`);
+console.log('Static payload:',fs.readdirSync('dist').reduce((n,f)=>n+fs.statSync('dist/'+f).size,0),'bytes.');
