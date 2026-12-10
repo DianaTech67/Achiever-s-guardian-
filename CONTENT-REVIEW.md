@@ -1,4 +1,4 @@
-# Content review — starter edition
+# Content review — scenario edition
 
 ## Method and status
 
@@ -10,14 +10,22 @@ The project references `experts/biology-subject-expert.md`, but that file is abs
 
 | Lesson | Checks and decisions | Remaining review |
 | --- | --- | --- |
-| Linear equations | Book-price example: (11,000 − 2,000)/3 = 3,000. Self-checks x = 4 and x = 4. Applied task x = 3,000. | Teacher suitability and curriculum progression. |
-| Quadratics | Expanded factors; checked roots 2 and 3. Practice roots 3 and 4, then −2 and 5. Garden rejects negative length and gives 3 m by 4 m. | Teacher suitability and progression. |
+| Linear equations | Book price (11,000 − 2,000)/3 = 3,000. Four books and a pen cost 14,000, leaving 1,000 from a 15,000 budget. Transfer: folder price 4,000, proposed purchase 13,000. | Teacher suitability and curriculum progression. |
+| Quadratics | Garden equation x² + x − 12 = 0 gives −4 or 3. Reject negative width; dimensions 3 m by 4 m, perimeter 14 m. Transfer bed 4 m by 5 m, perimeter 18 m. | Teacher suitability and progression. |
 | Ohm’s law | I = 6/10 = 0.6 A; V = 2 at R = 5 gives 0.4 A. Ammeter in series, voltmeter in parallel; temperature condition stated. Graph plots V vertically, I horizontally. Open-switch readings across resistor are zero in ideal model. | Exact mainstream syllabus mapping and Physics teacher approval. Supplementary AEP source is labelled as such. |
 | Separation | Filtration retains insoluble sand; dissolved salt remains in filtrate. Distillation recovers solvent. Crystallisation sequence and supervision note checked. | Chemistry teacher approval. |
-| Diffusion/osmosis | Water-potential definition, net movement, membrane requirement and solute distinction checked. Percentage mass gain (4.4−4)/4 ×100 = 10%. Diagram is labelled and simplified. | Biology teacher review, specialist guide missing. |
-| Paragraph writing | Clear point, relevant support and explanation; no claim that the scaffold is a mandatory exam formula. Model answer is an example, not a unique correct answer. | English teacher alignment. |
+| Diffusion/osmosis | Strips start at 4.0 g and finish at 4.4 and 3.6 g: changes +10% and −10%. Water-potential explanation, membrane requirement, turgor, controls and repeat trials checked. No unchanged mass is equated with no molecular movement. | Biology teacher review, specialist guide missing. |
+| Persuasive writing | Reading-club letter uses the supplied timetable and tidiness concerns, develops paragraphs, gives practical arrangements and makes a respectful request. No invented success statistics. | English teacher alignment and preferred school letter conventions. |
 | Map scale | At 1:50,000: 6 cm = 3 km; 9 cm = 4.5 km. At 1:100,000: 2 cm = 2 km. Resizing warning and route-vs-straight-distance distinction included. | Geography teacher review. |
-| Historical evidence | Origin, purpose, limitations and comparison; primary does not automatically mean reliable. Open-response suggestions allow alternatives. | Exact mainstream outcome mapping and History teacher approval. |
+| Historical evidence | Fictional diary, photo and interview support limited claims, not universal benefit. Model evaluates origin, perspective and gaps and proposes a qualified statement and further evidence. | Exact mainstream outcome mapping and History teacher approval. |
+
+## Scenario and extended-response approach
+
+All eight lessons now begin with original practice situations, support information and an expected output. Recall quizzes were removed. Learners write a connected explanation, recommendation, letter or practical report, supported by calculations or diagrams where needed, then compare reasoning with a model and use self-review criteria. Models are not presented as unique answers or official marking schemes. Draft saving is explicit and local; the app does not award automated essay marks.
+
+The [NCDC Biology S1–S2 sample assessment guidance](https://www.ncdc.go.ug/wp-content/uploads/2024/02/NCDC-Biology-Sample-Assessment-Items-S1-S2-2022.pdf) was inspected for context/task/support structure and extended-response principles. It also includes short responses; the app’s extended-response emphasis follows the founder’s preference, not a claim that every official new-curriculum item is an essay. [NCDC’s 2022 guidance](https://ncdc.go.ug/wp-content/uploads/2024/03/NCDC-GUIDANCE_ON_THE_END_OF_YEAR_2022_ASSESSMENT_LSC.pdf) stresses application and higher-order thinking and cautions that sample items are not examination formats. This older S1–S2 guidance supports design principles, not certification of exact current S4 exam requirements.
+
+The current UNEB sample-release page was checked. Its linked subject papers use RAR archives that the browsing tool could not open, so internal paper contents were not inspected. No claim of full UCE examination alignment is made.
 
 ## Sources consulted on 10 December 2026
 
@@ -32,6 +40,6 @@ The project references `experts/biology-subject-expert.md`, but that file is abs
 
 ## Phone and technical checks
 
-Browser checks covered equation-solving output, correct quiz feedback, saved lesson state, changing voltage/current, recording and graphing two readings, the switch, plan creation and checklist persistence after reload. A 390 px phone breakpoint and 1280 px desktop breakpoint were inspected; no horizontal overflow was found in the phone home layout. A startup route issue was identified and fixed. Offline and final-release checks are recorded in the release report after completion.
+The scenario update was checked in the browser: situation and data display, connected model response, saving and reloading a written draft, related-activity retrieval and downloadable activity file. The Biology writing page at 390 px had no document-level horizontal overflow and contained no radio-question controls. No browser-console errors were captured. Automated checks cover all eight scenario records, model/criteria presence, table shapes, safe draft rendering, equations, selected scenario calculations and offline dependencies. Final visual checks and deployment details are recorded in the release report.
 
 Before broad student use, return unresolved content approval and coverage decisions to the product lead and relevant teachers.
