@@ -7,7 +7,7 @@ const mime={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.jfif':
 const data=file=>'data:'+mime[path.extname(file)]+';base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
 const imageFiles=fs.readdirSync(path.join(root,'assets')).filter(f=>/\.(jpeg|jpg|jfif|png)$/.test(f)).map(f=>'assets/'+f);
 const images=Object.fromEntries(imageFiles.map(f=>[f,data(f)]));
-let css=['style.css','themes.css','lab-voice.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+let css=['style.css','themes.css','lab-voice.css','logo.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 css=css.replace(/url\((['"]?)([^)'"\s]+)\1\)/g,(full,q,file)=>{if(images[file])return 'var(--offline-image-'+imageFiles.indexOf(file)+')';if(file.startsWith('fonts/'))return 'url("'+data(file)+'")';return full;});
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const [file,value] of Object.entries(images))html=html.split('src="'+file+'"').join('src="'+value+'"');

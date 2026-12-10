@@ -1,5 +1,7 @@
 # Decorative asset credits
 
+- AG heart monogram: supplied by the founder through [her Pinterest reference](https://pin.it/CvtH9ZXog), resolving to [this pin](https://www.pinterest.com/pin/1106830045959754526/). Stored as `dist/assets/guardian-logo.jpg`; original image unchanged. CSS frames the mark for the header and navigation; `dist/icon.svg` embeds it for the app icon. No AI generation was used for this logo update. Authorship and reuse licence beyond the Pinterest listing have not been independently verified; no exclusive ownership or endorsement is claimed.
+
 - Pink Labubu cutout: [PNGmart — Labubu PNG Transparent Image](https://www.pngmart.com/image/785262), downloaded unchanged from `https://www.pngmart.com/files/24/Labubu-Transparent-Isolated-PNG.png`. The source describes it for personal design projects. Used as a small decorative accent in this private student presentation product; no commercial licence or brand endorsement is claimed. Character rights remain with their respective owners.
 - Study photographs: supplied and authorised by the student product lead.
 - Nunito and Caveat fonts: SIL Open Font License texts included in `dist/fonts` and embedded in the standalone app.
