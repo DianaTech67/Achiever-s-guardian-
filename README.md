@@ -60,3 +60,14 @@ The founder supplied three study-space references. The current interface uses al
 Google Drive and Canva were recommended as authoring connections. Their installation/connection is not confirmed. Student-facing image generation requires a separate backend/API integration and is not enabled. See [integration options](INTEGRATIONS.md).
 
 See [content review](CONTENT-REVIEW.md) and [product decisions](PRODUCT-DECISIONS.md).
+
+
+## Student journey update — 11 December 2026
+
+The existing design and academic text are preserved. The library now has URL-backed subject selection and search, explicit topic counts, search recovery, subject-specific empty states for the 28 wider subjects, and clear sample labels. Selecting a subject moves to its topic list. Notes are open by default and have a Read revision note shortcut plus return links at both ends. Downloads include the note introduction, formula and caution as well as the activity. `node check-student-journey.mjs` checks all eight notes, 35 subject entries, empty/saved/unknown states, search state and complete downloads in both appearances.
+
+Before this update the core routes, notes, saving, downloads, drafts, planner and theme choice were functional. Gaps were search leaking between subjects, filter URLs not tracking the selected subject, hard-to-find collapsed notes and no in-library empty subject pages. Wider subject entries, guided-only lab activities, unrestricted tutoring, live image generation, accounts and full teacher-approved curriculum coverage remain explicitly limited.
+
+Open the parent `Archievers-Guardian.html` directly for Windows use. For development, run `node server.mjs` in this directory and open http://127.0.0.1:4173/#home. The parent `PRESENTATION-START-HERE.txt` has exact opening and sharing steps. The hosted Site remains owner-private; public classroom access requires a chosen sharing audience or a separately hosted copy. A static host should publish only `dist/`.
+
+Desktop Chrome navigation, reading, saving, real text download, another subject and search/clear were checked. Phone wrapping and touch navigation were reviewed in source, but responsive browser testing was interrupted by the window being minimised; a fresh phone-device check remains outstanding. Previous release notes describe earlier limitations and should not override this dated result.
