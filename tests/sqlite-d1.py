@@ -10,7 +10,8 @@ from pathlib import Path
 
 db = sqlite3.connect(":memory:", isolation_level=None)
 db.row_factory = sqlite3.Row
-db.executescript(Path(sys.argv[1]).read_text(encoding="utf-8").replace("--> statement-breakpoint", ""))
+for migration in sorted(Path(sys.argv[1]).parent.glob("*.sql")):
+    db.executescript(migration.read_text(encoding="utf-8").replace("--> statement-breakpoint", ""))
 
 def execute(item):
     before = db.total_changes

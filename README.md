@@ -33,3 +33,12 @@ Run `node check-upgrade.mjs`, `node check-services.mjs`, `node check-lab-voice.m
 The Windows Computer Use native pipe was unavailable in this session even after the documented recovery attempt. Fresh desktop/phone visual QA must not be claimed. Hosted API and cross-client room checks are recorded separately in the final release record when completed.
 
 Exact opening, installation and account-activation steps are in the parent PRESENTATION-START-HERE.txt and Business-Model-and-Launch-Checklist.txt.
+
+
+## Welcome and three-day trial update
+
+Home now opens a three-slide photographic welcome with manual Previous/Next/dot controls, both existing appearances, free-topic/study-room/trial shortcuts, and a link to the retained notebook. It does not autoplay or intercept deep links.
+
+A signed-in learner can explicitly start one shared 72-hour laboratory/dictation trial. The new append-only 0001 migration stores start/end timestamps per account; repeated/concurrent starts, browser refresh and another device keep the same expiry. The trial does not collect payment details, start recurring billing, or unlock live AI. At 72 hours the server denies premium asset access; the open UI rechecks access at the deadline and stops dictation/3D. An active paid subscription remains independent. Trial records are not removed by clearing local notebook progress.
+
+Automated checks cover authentication/origin, concurrent start idempotence, cross-device account status, exact expiry, expired-trial restart denial, paid-feature separation, carousel controls and open-workspace shutdown. Signed-in hosted trial activation still needs a real learner/account check; test fixtures do not consume anyone's real trial.

@@ -1,1 +1,20 @@
-{"version":"7","dialect":"sqlite","entries":[{"idx":0,"version":"6","when":1797292800000,"tag":"0000_guardian_services","breakpoints":true}]}
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797292800000,
+      "tag": "0000_guardian_services",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797292800001,
+      "tag": "0001_premium_trial",
+      "breakpoints": true
+    }
+  ]
+}
