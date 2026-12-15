@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /premium/
+Disallow: /billing-return
+Sitemap: https://archievers-guardian.dualbutton16.chatgpt.site/sitemap.xml

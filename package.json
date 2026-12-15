@@ -1,0 +1,1 @@
+{"name":"achievers-guardian","version":"0.2.0","private":true,"type":"module","scripts":{"start":"node server.mjs","build":"node build-worker.mjs","check":"node check-upgrade.mjs && node check-services.mjs && node check-lab-voice.mjs"},"devDependencies":{"@resvg/resvg-js":"^2.6.2"}}

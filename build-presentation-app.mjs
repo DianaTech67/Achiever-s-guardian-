@@ -7,10 +7,10 @@ const mime={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.jfif':
 const data=file=>'data:'+mime[path.extname(file)]+';base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
 const imageFiles=fs.readdirSync(path.join(root,'assets')).filter(f=>/\.(jpeg|jpg|jfif|png)$/.test(f)).map(f=>'assets/'+f);
 const images=Object.fromEntries(imageFiles.map(f=>[f,data(f)]));
-let css=['style.css','themes.css','lab-voice.css','logo.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+let css=['style.css','themes.css','lab-voice.css','logo.css','practical-upgrade.css','upgrade.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 css=css.replace(/url\((['"]?)([^)'"\s]+)\1\)/g,(full,q,file)=>{if(images[file])return 'var(--offline-image-'+imageFiles.indexOf(file)+')';if(file.startsWith('fonts/'))return 'url("'+data(file)+'")';return full;});
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-for(const [file,value] of Object.entries(images))html=html.split('src="'+file+'"').join('src="'+value+'"');
+for(const [file,value] of Object.entries(images))html=html.split('src="'+file+'"').join('src="'+value+'"').split('href="'+file+'"').join('href="'+value+'"');
 const scripts=[];html=html.replace(/<script src="([^"]+)" defer><\/script>/g,(_,file)=>{let code=fs.readFileSync(path.join(root,file),'utf8');for(const name of imageFiles)code=code.split("'"+name+"'").join('PORTABLE_ASSETS['+JSON.stringify(name)+']');if(file==='app.js'){const a=code.indexOf('async function updateOffline('),b=code.indexOf('\nfunction render(',a);assert(a>=0&&b>a);code=code.slice(0,a)+`async function updateOffline(){offlineReady=true;for(const id of ['#offline-home','#offline-settings'])if($(id))$(id).textContent='This presentation copy includes its photos, fonts and activities. External source links still need internet.';$('#connection').textContent='Offline presentation app';}\n`+code.slice(b);code=code.replace("if('serviceWorker' in navigator&&location.protocol!=='file:')","if(false)");}new vm.Script(code,{filename:file});scripts.push('<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</script>');return '';});
 html=html.replace(/<link rel="(?:stylesheet|manifest|preload)"[^>]*>/g,'').replace('<link rel="icon" href="icon.svg" type="image/svg+xml">','<link rel="icon" href="'+data('icon.svg')+'" type="image/svg+xml">');
 const init='const PORTABLE_ASSETS='+JSON.stringify(images)+';Object.keys(PORTABLE_ASSETS).forEach((key,i)=>document.documentElement.style.setProperty("--offline-image-"+i,\'url("\'+PORTABLE_ASSETS[key]+\'")\'));';new vm.Script(init);
@@ -20,4 +20,4 @@ licences.Three=fs.readFileSync(path.join(root,'vendor/THREE-LICENSE.txt'),'utf8'
 html=html.replace('</body>',()=>scripts.join('\n')+'<script type="application/json" id="font-licences">'+JSON.stringify(licences)+'</script></body>');
 assert(!/<script src=|<link rel="stylesheet"|src="assets\//.test(html));
 const output=path.resolve('../Archievers-Guardian.html');fs.writeFileSync(output,html);
-console.log('Created single-file presentation app:',output);console.log('Embedded',imageFiles.length,'images, both styles, all six pages, 3D library and local fonts. Dictation support varies by browser.');console.log('Size:',fs.statSync(output).size,'bytes.');
+console.log('Created single-file presentation app:',output);console.log('Embedded',imageFiles.length,'images, both styles, free revision pages, topic guides and local fonts. Shared rooms and paid/live services require the online app.');console.log('Size:',fs.statSync(output).size,'bytes.');

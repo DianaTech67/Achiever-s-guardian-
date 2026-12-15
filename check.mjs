@@ -23,9 +23,9 @@ vm.runInNewContext(`this.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<
 for(const l of LESSONS){const rendered=ctx.renderScenario(l.id);assert(rendered.includes('Write your response.'));assert(rendered.includes('model extended response'));assert(!rendered.includes('type="radio"'));}
 assert(ctx.renderScenario('linear').includes('&lt;script&gt;unsafe&lt;/script&gt;'),'Saved response is escaped');
 assert(ctx.scenarios.osmosis.model.join(' ').includes('−10%'));assert.equal((4.4-4)/4*100,10.000000000000009);assert.equal(4*3000+2000,14000);assert.equal(2*(3+4),14);assert.equal(9*50000/100000,4.5);
-const sw=fs.readFileSync('dist/sw.js','utf8');assert(sw.includes("'./scenarios.js'")&&sw.includes("'./scenario-ui.js'"));assert(sw.includes('archievers-guardian-v13')&&app.includes('archievers-guardian-v13'));
-assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).name,'Archiever’s Guardian');
-const hosting=JSON.parse(fs.readFileSync('.openai/hosting.json','utf8'));assert.equal(hosting.static.directory,'dist');
+const sw=fs.readFileSync('dist/sw.js','utf8');const offlineFiles=JSON.parse(sw.match(/const FILES=(\[[\s\S]*?\]);/)[1]);assert(offlineFiles.includes('./scenarios.js')&&offlineFiles.includes('./scenario-ui.js'));assert(sw.includes('archievers-guardian-v21')&&app.includes('archievers-guardian-v21'));
+assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).name,'Achievers Guardian');
+const hosting=JSON.parse(fs.readFileSync('.openai/hosting.json','utf8'));assert.equal(hosting.d1,'DB');assert(!hosting.static,'Shared services use a Worker, not static-only hosting');
 for(const r of [5,10,20])for(const v of [.5,3,6])assert(Math.abs((v/(v/r))-r)<1e-10);
 console.log(`PASS: JavaScript syntax, ${LESSONS.length} scenario activities and model responses, writing UI, draft escaping, equation solver, scenario calculations, circuit maths, offline asset list and manifest.`);
 console.log('Static payload:',fs.readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).reduce((n,f)=>n+fs.statSync((f.parentPath||f.path)+'/'+f.name).size,0),'bytes.');
