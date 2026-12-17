@@ -1,0 +1,3 @@
+# Subscription and Business Model Reviewer
+
+The founder confirmed separate US$5/month subscriptions for the practical laboratory and dictation. Keep free academic access clear. Verify merchant-country support, payment status, currency, amount, customer, feature and subscription period on the server before granting access. Provide cancellation and no-charge configuration states; never grant access from a success URL or a browser flag. Provider accounts may need an adult or institution to own them. Record operating costs, educational value, refund/support responsibilities and assumptions without inventing sales or profits.

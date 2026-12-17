@@ -1,0 +1,63 @@
+ACHIEVERS GUARDIAN — BUSINESS MODEL AND LAUNCH STEPS
+15 December 2026
+
+THE PROBLEM
+Students lose access to notes, struggle to understand explanations, cannot always use practical equipment, and may miss extra lessons or study discussions.
+
+CUSTOMERS AND VALUE
+Ugandan lower-secondary learners, especially S4 candidates, use source-linked revision, mature worked reasoning, practical preparation and private peer discussion. Parents/guardians and schools may pay for optional tools. The founder directs the product; teachers are needed for independent subject review.
+
+FREE OFFER
+Topic browsing and search; original overviews and worked guides; supported offline calculations; saved notes and downloads; revision planning; invite-only text study rooms when the hosted shared service is active. Live AI is not active yet and will need a usage allowance and operating budget when connected.
+
+REVENUE MODEL CONFIRMED BY THE FOUNDER
+Laboratory: US$5 per month.
+Voice dictation: US$5 per month.
+Each is separate; both together cost US$10 per month. Recurring billing must be clearly agreed to and cancellable. No payment is currently collected.
+Monthly gross revenue formula: 5 x (active laboratory subscriptions + active dictation subscriptions), in US dollars. Example only: 50 lab subscriptions and 25 dictation subscriptions would produce US$375 gross in a month, before fees and costs. This is not a sales forecast or profit claim.
+
+COSTS AND VALIDATION
+Costs include AI usage, hosting/database usage, payment processing, academic review, maintenance and student support. Learners also face device/data costs. Validate willingness to pay, actual payment-provider fees and affordability with learners/schools before charging. Test learning usefulness with real questions and subject teachers, not appearance ratings alone. Full-course coverage and teacher approval are not complete.
+
+DELIVERY AND DISCOVERY
+The public HTTPS product is designed as an installable web app. It can open from a phone home-screen icon or a computer app window. It is not yet a Google Play or Apple App Store listing. A public site, searchable page text, topic pages and sitemap prepare it for Google; Google decides indexing and timing.
+
+INSTALL ON A PHONE
+1. Open https://archievers-guardian.dualbutton16.chatgpt.site/ in the phone browser.
+2. Open Install the app from the footer/settings. On Android Chrome use Install app or Add to Home screen. On iPhone/iPad use Share, then Add to Home Screen.
+3. Open the Guardian icon. On a new device the first load needs internet; free cached material can be used offline afterwards, subject to browser storage.
+Do not use a 127.0.0.1 address on another device; it points to that device itself.
+
+GOOGLE SEARCH SETUP
+1. After public access is confirmed, open https://search.google.com/search-console/welcome in your own Google account.
+2. Add a URL-prefix property for https://archievers-guardian.dualbutton16.chatgpt.site/
+3. Choose HTML-tag verification. Give the project maintainer the public verification meta tag so it can be added to the homepage, then press Verify in Search Console. Do not share your Google password.
+4. Submit https://archievers-guardian.dualbutton16.chatgpt.site/sitemap.xml
+5. Inspect the homepage URL and request indexing if Google offers that option. Appearance for the search name Achievers Guardian is not instant or guaranteed.
+Official guidance: https://developers.google.com/search/docs/fundamentals/get-on-google
+
+ACTIVATE LIVE GUARDIAN — USER ACCOUNT STEP REQUIRED
+1. With a parent/guardian or school if needed, set up an OpenAI API project and billing at https://platform.openai.com/ . ChatGPT access alone does not configure this app's API service.
+2. Enable the OpenAI Developers plugin in this chat so the supported API-key setup workflow can be used. Never paste an API key into chat or place it in frontend code.
+3. Configure OPENAI_API_KEY as a server secret and OPENAI_MODEL as a model supported by the API account. Keep the moderation check and conservative per-user/global request limits.
+4. Review the provider's guidance for apps serving young people and the actual costs. Test representative questions, follow-ups, unavailable-topic handling, refusals, source claims and teacher-review feedback before student use.
+5. Redeploy and verify the live tutor as an intended signed-in learner. Until then the app will keep using included guides/calculations and clearly show that live AI is not connected.
+Official quickstart: https://developers.openai.com/api/docs/quickstart
+
+ACTIVATE PAYMENTS — USER/MERCHANT ACCOUNT STEP REQUIRED
+1. Set up a supported merchant account, with the appropriate adult or institutional owner if needed. The prepared integration uses Flutterwave's Uganda-supported channels, but recurring payment plans are card-based; do not promise automatic mobile-money renewal.
+2. In the provider sandbox, create two separate active USD 5 monthly payment plans: Laboratory and Dictation. Keep their plan IDs separate.
+3. Configure FLW_SECRET_KEY and FLW_WEBHOOK_SECRET as server secrets; configure FLW_LAB_PLAN_ID and FLW_DICTATION_PLAN_ID with the verified plan IDs. Add /api/billing/webhook as the webhook URL. Do not enable live charging yet.
+4. Reconcile the provider's actual current webhook, subscription and transaction fields. Test initial payment, recurring renewal with any changed reference, failed renewal, duplicate notifications, refunds/chargebacks, cancellation and access expiry. The current integration does not yet claim verified recurring renewal across changed provider references. That is a real activation blocker, not a finished feature.
+5. Check support/refund responsibilities and operating costs. Only enable BILLING_ENABLED=true after end-to-end sandbox tests and founder review; then conduct an authorised small live test if appropriate. No live payment or account registration has been performed here.
+Official provider plan guide: https://developer.flutterwave.com/docs/recurring-payments/payment-plans
+
+ACADEMIC SCOPE
+903 source-linked curriculum entries span 35 subject-menu entries. 397 contain original overviews/worked guidance; 506 are syllabus-index entries awaiting full notes. 210 language entries use a common framework and need language-specific adaptation. One Kiswahili locator is provisional. These are not 903 complete textbook lessons, and the app is not officially endorsed by NCDC or UNEB.
+
+PRIVATE FOUNDER REVIEW
+Open Achievers-Guardian-Founder-Review.html in Chrome/Edge to inspect the corrected lab apparatus, models and ICT spreadsheet without paying. This clearly marked local review copy is not deployed to students and does not represent an active subscription.
+
+
+FREE TRIAL POLICY
+One account-level 72-hour trial covers laboratory and dictation together. It starts only when the learner signs in and chooses Start my three-day free trial. It runs continuously and cannot be reset by returning later, clearing local progress, or changing devices. It does not auto-enrol the learner in recurring billing. After expiry the two US$5/month subscriptions remain separate, and free notes stay available. Real charging remains disabled until merchant setup/testing is complete.
