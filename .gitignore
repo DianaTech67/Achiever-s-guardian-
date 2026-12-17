@@ -4,6 +4,10 @@ node_modules/
 !.env.example
 .dev.vars
 .dev.vars.*
+.npmrc
+.pypirc
+.git-credentials
+.ssh/
 .sites-runtime/
 .wrangler/
 .vercel/
@@ -27,3 +31,9 @@ service-account*.json
 *.bak
 *.backup
 *.dump
+*.token
+*.secrets
+*.secrets.*
+*.local
+Thumbs.db
+.DS_Store
