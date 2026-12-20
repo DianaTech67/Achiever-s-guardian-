@@ -13,7 +13,7 @@ The official-source audits are SCIENCE-SOURCE-AUDIT.md, HUMANITIES-SOURCE-AUDIT.
 - Subject and class selection, full catalogue search including aliases, source-linked topic pages, saved topics and original-guide downloads.
 - Typed Guardian help: included guides plus checked linear/simultaneous calculations work locally. A server-side OpenAI Responses integration supports future open-ended conversation; no AI key is configured, so the app says it is inactive and never fabricates a live response.
 - Invite-only study rooms use D1-backed text messages across devices, topic agendas, nicknames, host hide/remove/end controls and reports. Rooms expire after two hours; reports after one day through request-triggered cleanup. Voice/video opens Jitsi separately, with its own moderator sign-in and permissions.
-- Laboratory: 28 activities, 12 Three.js apparatus modes, correct activity-specific setups and a working ICT readings/mean/chart/CSV workspace. Production assets require a server-verified entitlement. They are not included in the public offline cache.
+- Laboratory: 37 activities, 12 Three.js apparatus modes, correct activity-specific setups and a working ICT readings/mean/chart/CSV workspace. Production assets require a server-verified entitlement. They are not included in the public offline cache.
 - Laboratory and dictation are separate US$5/month plans. Real charging is disabled. The provider integration is not live-approved: merchant onboarding, current provider-schema confirmation, renewal/refund reconciliation and end-to-end sandbox tests remain mandatory before BILLING_ENABLED may be turned on.
 - Sound settings and explicit read-aloud controls. Dictation support varies by browser and may require data; audio is not stored by this app.
 - Installable HTTPS web-app manifest, 192/512PNG icons, installation page, offline caching of free material, public topic URLs, robots and sitemap. Google indexing and app-store listing are separate; neither is guaranteed.
@@ -35,10 +35,10 @@ The Windows Computer Use native pipe was unavailable in this session even after 
 Exact opening, installation and account-activation steps are in the parent PRESENTATION-START-HERE.txt and Business-Model-and-Launch-Checklist.txt.
 
 
-## Welcome and three-day trial update
+## Welcome and seven-day trial update
 
 Home now opens a three-slide photographic welcome with manual Previous/Next/dot controls, both existing appearances, free-topic/study-room/trial shortcuts, and a link to the retained notebook. It does not autoplay or intercept deep links.
 
-A signed-in learner can explicitly start one shared 72-hour laboratory/dictation trial. The new append-only 0001 migration stores start/end timestamps per account; repeated/concurrent starts, browser refresh and another device keep the same expiry. The trial does not collect payment details, start recurring billing, or unlock live AI. At 72 hours the server denies premium asset access; the open UI rechecks access at the deadline and stops dictation/3D. An active paid subscription remains independent. Trial records are not removed by clearing local notebook progress.
+A signed-in learner can explicitly start one shared seven-day laboratory/dictation trial. The new append-only 0001 migration stores start/end timestamps per account; repeated/concurrent starts, browser refresh and another device keep the same expiry. The trial does not collect payment details, start recurring billing, or unlock live AI. At seven days the server denies premium asset access; the open UI rechecks access at the deadline and stops dictation/3D. An active paid subscription remains independent. Trial records are not removed by clearing local notebook progress.
 
 Automated checks cover authentication/origin, concurrent start idempotence, cross-device account status, exact expiry, expired-trial restart denial, paid-feature separation, carousel controls and open-workspace shutdown. Signed-in hosted trial activation still needs a real learner/account check; test fixtures do not consume anyone's real trial.

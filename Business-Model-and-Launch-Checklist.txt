@@ -60,4 +60,4 @@ Open Achievers-Guardian-Founder-Review.html in Chrome/Edge to inspect the correc
 
 
 FREE TRIAL POLICY
-One account-level 72-hour trial covers laboratory and dictation together. It starts only when the learner signs in and chooses Start my three-day free trial. It runs continuously and cannot be reset by returning later, clearing local progress, or changing devices. It does not auto-enrol the learner in recurring billing. After expiry the two US$5/month subscriptions remain separate, and free notes stay available. Real charging remains disabled until merchant setup/testing is complete.
+One account-level seven-day trial covers laboratory and dictation together. It starts only when the learner signs in and chooses Start my seven-day free trial. It runs continuously and cannot be reset by returning later, clearing local progress, or changing devices. It does not auto-enrol the learner in recurring billing. After expiry the two US$5/month subscriptions remain separate, and free notes stay available. Real charging remains disabled until merchant setup/testing is complete.
