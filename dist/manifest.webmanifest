@@ -6,8 +6,8 @@
   "start_url": "/#home",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f1e0cc",
-  "theme_color": "#ead9c5",
+  "background_color": "#f5f3f7",
+  "theme_color": "#ffffff",
   "prefer_related_applications": false,
   "icons": [
     {
@@ -25,16 +25,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Revision topics",
+      "name": "Learn",
       "url": "/#library"
     },
     {
-      "name": "Ask Guardian",
-      "url": "/#ask"
+      "name": "Practical Lab",
+      "url": "/#lab"
     },
     {
-      "name": "Study rooms",
-      "url": "/#meetings"
+      "name": "Study Space",
+      "url": "/#plan"
     }
   ]
 }

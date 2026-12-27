@@ -1,0 +1,27 @@
+.hub-bar nav,.account-tip,.home-progress>div{display:flex;align-items:center;gap:15px}
+.hub-bar nav{background:var(--surface2);padding:6px;border-radius:18px;gap:4px;width:fit-content;margin-bottom:28px}
+.hub-bar :is(a,button){display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--muted);background:none;border:0;padding:10px 17px;font-size:14px;border-radius:13px;min-height:44px}
+.hub-bar [aria-current]{background:var(--surface);color:var(--accent-strong);box-shadow:0 3px 12px #41268e15}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+progress{width:100%}
+.home-progress{margin-top:38px;display:flex;gap:18px;flex-wrap:wrap;border-radius:18px;background:var(--surface2);padding:22px}.home-progress>div{flex:1 1 210px}.home-progress svg,.account-device svg,.account-tip svg{color:var(--accent-strong);flex-shrink:0}.home-progress :is(a,small),.account-device small{display:block}.home-progress a{text-decoration:none}.related-lab{font-size:13px}
+.account-device :is(a,button){display:flex;align-items:center;width:100%;gap:15px;padding:15px 0;background:none;border:none;text-align:left;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);border-radius:0}.account-device span:first-of-type{flex:1}.account-profile{background:linear-gradient(145deg,var(--lavender),var(--surface))}.account-profile h2{margin-top:20px}.account-profile .primary{margin-top:28px}
+@media(max-width:800px){.account-grid{display:block}.hub-bar :is(a,button){font-size:13px;padding:8px}.hub-bar nav{flex-wrap:wrap}}
+.prices,.study-start{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.prices .price-card{display:flex;flex-direction:column;align-items:start;margin:0;gap:10px;border-top:4px solid var(--violet);padding:20px}
+.prices .price-card:nth-child(2){border-color:var(--pink)}
+.prices .price-card:nth-child(3){border-color:var(--orange)}
+.prices .price-card:last-child{border-color:var(--cyan)}
+.price-card :is(h2,p){margin:0}
+.price-card strong{font-size:1.28rem}
+.price-card button{margin-top:auto}
+@media(min-width:1200px){.prices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.prices,.study-start{grid-template-columns:1fr}}
+#new-task input{flex:1 1 180px}
+#study-plan progress{width:100%;accent-color:var(--accent-strong)}
+.task-list{list-style:none;padding:0}
+.task-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.task-row div{flex:1}
+.task-row small{display:block}
+.task-row input{width:24px;height:24px;accent-color:var(--accent-strong)}
+.task-row input:checked+div{text-decoration:line-through;color:var(--muted)}

@@ -10,7 +10,7 @@ if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const {api,canUsePremium,serviceConfig,verifyPayment,addMonth,hash,cleanExpired}=await import('./worker/core.mjs');
 const root=path.dirname(fileURLToPath(import.meta.url));
 class SQLiteD1 {
- constructor(){this.next=0;this.pending=new Map();this.child=spawn('python',['-u',path.join(root,'tests/sqlite-d1.py'),path.join(root,'drizzle/0000_guardian_services.sql')],{stdio:['pipe','pipe','pipe']});createInterface({input:this.child.stdout}).on('line',line=>{let value;try{value=JSON.parse(line);}catch{return;}const p=this.pending.get(value.id);if(p){this.pending.delete(value.id);value.error?p.reject(Error(value.error)):p.resolve(value.result);}});let stderr='';this.child.stderr.on('data',x=>stderr+=x);this.child.on('exit',code=>{for(const p of this.pending.values())p.reject(Error('SQLite adapter exited '+code+': '+stderr));this.pending.clear();});}
+ constructor(){this.next=0;this.pending=new Map();this.child=spawn(process.env.PYTHON || (process.platform==='win32'?'python':'python3'),['-u',path.join(root,'tests/sqlite-d1.py'),path.join(root,'drizzle/0000_guardian_services.sql')],{stdio:['pipe','pipe','pipe']});createInterface({input:this.child.stdout}).on('line',line=>{let value;try{value=JSON.parse(line);}catch{return;}const p=this.pending.get(value.id);if(p){this.pending.delete(value.id);value.error?p.reject(Error(value.error)):p.resolve(value.result);}});let stderr='';this.child.stderr.on('data',x=>stderr+=x);this.child.on('exit',code=>{for(const p of this.pending.values())p.reject(Error('SQLite adapter exited '+code+': '+stderr));this.pending.clear();});}
  send(data){const id=++this.next;return new Promise((resolve,reject)=>{this.pending.set(id,{resolve,reject});this.child.stdin.write(JSON.stringify({id,...data})+'\n');});}
  prepare(sql){const db=this;return {sql,params:[],bind(...params){return {...this,params};},first(){return db.send({sql:this.sql,params:this.params,kind:'first'});},all(){return db.send({sql:this.sql,params:this.params,kind:'all'});},run(){return db.send({sql:this.sql,params:this.params,kind:'run'});}};}
  batch(statements){return this.send({batch:statements.map(s=>({sql:s.sql,params:s.params,kind:'run'}))});}
@@ -48,6 +48,66 @@ test('premium expiry, revocation and feature/user isolation use real SQL',()=>wi
  const req=request('/lab',{user:asUser});const insert=(end,revoked)=>DB.prepare('INSERT OR REPLACE INTO entitlements(user_id,feature,period_end,revoked,payer_hash,plan_id) VALUES(?,?,?,?,?,?)').bind(asUser.id,'lab',end,revoked,'fixture','100').run();
  await insert(Date.now()-1,0);assert.equal(await canUsePremium(req,{DB},'lab'),false);await insert(Date.now()+3600000,1);assert.equal(await canUsePremium(req,{DB},'lab'),false);await insert(Date.now()+3600000,0);assert.equal(await canUsePremium(req,{DB},'lab'),true);assert.equal(await canUsePremium(req,{DB},'dictation'),false);assert.equal(await canUsePremium(request('/lab',{user:{id:'other',email:asUser.email}}),{DB},'lab'),false);
 }));
+test('silent rooms synchronise late joins, refreshed membership, removal and exact expiry',()=>withDB(async DB=>{
+ const env={DB}, realNow=Date.now;
+ let now=realNow();
+ try {
+   Date.now=()=>now;
+   const creation=await call(env,'/api/rooms',{method:'POST',data:{mode:'silent',durationMinutes:15}});
+   assert.equal(creation.status,201);
+   const host=creation.data, route='/api/rooms/'+host.code;
+   assert.equal(host.mode,'silent');
+   assert.equal(host.startedAt,now);
+   assert.equal(host.expiresAt,now+15*60000);
+   now+=5*60000;
+   const guest=await join(env,host.code,'Late');
+   assert.equal(guest.expiresAt-guest.serverNow,10*60000);
+   assert.equal(guest.startedAt,host.startedAt);
+   now+=150000;
+   for (const token of [host.memberToken,guest.memberToken]) {
+     const feed=await call(env,route,{token});
+     assert.equal(feed.data.host,token===host.memberToken);
+     assert.equal(feed.data.mode,'silent');
+     assert.equal(feed.data.durationMinutes,15);
+     assert.equal(feed.data.expiresAt-feed.data.serverNow,450000);
+     assert.equal(feed.data.people.length,2);
+     assert.equal(feed.data.people.filter(p=>p.host).length,1);
+     assert(!feed.data.externalId);
+     assert.equal((await call(env,route+'/messages',{method:'POST',token,data:{text:'No chat'}})).status,403);
+   }
+   const hostFeed=(await call(env,route,{token:host.memberToken})).data;
+   await call(env,route+'/remove',{method:'POST',token:host.memberToken,data:{memberId:hostFeed.people.find(p=>!p.own).id}});
+   assert.equal((await call(env,route,{token:guest.memberToken})).status,403);
+   assert.equal((await call(env,route,{token:host.memberToken})).data.people.length,1);
+   now=host.expiresAt;
+   assert.equal((await call(env,route,{token:host.memberToken})).status,403);
+   assert.equal((await call(env,route+'/join',{method:'POST',data:{}})).status,404);
+ } finally { Date.now=realNow; }
+}));
+test('room mode validation, private invitations, shared duration bounds and untimed discussions',()=>withDB(async DB=>{
+ const env={DB};
+ const create=data=>call(env,'/api/rooms',{method:'POST',data});
+ for (const data of [{mode:'silent'},{mode:'public'},{mode:'silent',durationMinutes:121},{mode:'discussion',durationMinutes:0},
+     {mode:'discussion',durationMinutes:1.5},{mode:'silent',durationMinutes:'5'},{nickname:'https://example.test'},{topic:'call 0700123456'}])
+   assert.equal((await create(data)).status,400);
+ for (const minutes of [null,1,120]){
+   const a=(await create({mode:'discussion',durationMinutes:minutes})).data;
+   assert.equal(a.expiresAt-a.startedAt,(minutes??120)*60000);
+   assert.equal(a.durationMinutes,minutes);
+   const path='/api/rooms/'+a.code;
+   const guest=(await call(env,path+'/join',{method:'POST',data:{host:true,mode:'silent',durationMinutes:1}})).data;
+   assert.equal(guest.mode,'discussion');
+   assert.equal(guest.host,false);
+   assert.equal(guest.expiresAt,a.expiresAt);
+   const feed=(await call(env,path,{token:guest.memberToken})).data;
+   assert.equal(feed.people.length,2);
+   assert.match(feed.externalId,/^[a-f0-9]{32}$/);
+   assert.notEqual(feed.externalId,a.code);
+   await call(env,path+'/leave',{method:'POST',token:guest.memberToken,data:{}});
+   assert.equal((await call(env,path,{token:a.memberToken})).data.people.length,1);
+ }
+ assert.equal((await call(env,'/api/rooms/invalid/join',{method:'POST',data:{}})).status,404);
+}));
 test('room tokens isolate rooms; guest cannot impersonate host',()=>withDB(async DB=>{
  const env={DB},a=await room(env),b=await room(env,'Density and displacement discussion'),guest=await join(env,a.code);
  assert.equal((await call(env,'/api/rooms/'+b.code,{token:guest.memberToken})).status,403);
@@ -83,11 +143,15 @@ test('contact links are rejected and message rate has a bound',()=>withDB(async 
 test('large chunked body is bounded before complete buffering',()=>withDB(async DB=>{
  let pulled=0;const stream=new ReadableStream({pull(controller){pulled++;if(pulled>100){controller.close();return;}controller.enqueue(new TextEncoder().encode('x'.repeat(1024)));}});const result=await call({DB},'/api/rooms',{method:'POST',body:stream});assert.equal(result.status,413);assert(pulled<50,`Read ${pulled} chunks before enforcing limit`);
 }));
-test('checkout validates server plan, consent and redirect domain',()=>withDB(async DB=>{
- const env=fixtureEnv(DB);provider=async(url)=>url.includes('/payment-plans/')?ok({amount:4,currency:'USD',interval:'monthly',status:'active'}):ok({link:'https://evil.example/checkout'});
- assert.equal((await call(env,'/api/billing/checkout',{method:'POST',user:asUser,data:{feature:'lab',recurringConsent:false}})).status,400);
- assert.equal((await call(env,'/api/billing/checkout',{method:'POST',user:asUser,data:{feature:'lab',recurringConsent:true}})).status,503);
- provider=async(url)=>url.includes('/payment-plans/')?ok({amount:5,currency:'USD',interval:'monthly',status:'active'}):ok({link:'https://checkout.flutterwave.com.evil.example/pay'});assert.equal((await call(env,'/api/billing/checkout',{method:'POST',user:asUser,data:{feature:'lab',recurringConsent:true}})).status,503);assert.equal(await canUsePremium(request('/lab',{user:asUser}),env,'lab'),false);
+test('retired checkout refuses even an enabled legacy merchant and never contacts provider',()=>withDB(async DB=>{
+ const env=fixtureEnv(DB);
+ assert.equal(serviceConfig(env).billingReady,false);
+ for(const recurringConsent of [false,true])for(const feature of ['lab','dictation','Individual']){
+   providerCalls=[];
+   assert.equal((await call(env,'/api/billing/checkout',{method:'POST',user:asUser,data:{feature,recurringConsent}})).status,503);
+   assert.equal(providerCalls.length,0);
+ }
+ assert.equal(await canUsePremium(request('/lab',{user:asUser}),env,'lab'),false);
 }));
 test('verified provider payment rejects tampering and grants only the owner/feature',()=>withDB(async DB=>{
  const env=fixtureEnv(DB),payer=await hash(asUser.email),ref='fixture-reference';await DB.prepare('INSERT INTO checkouts(tx_ref,user_id,feature,payer_hash,plan_id,created_at) VALUES(?,?,?,?,?,?)').bind(ref,asUser.id,'lab',payer,'100',Date.now()).run();const tx={id:123,status:'successful',amount:5,currency:'USD',tx_ref:ref,customer:{email:asUser.email},created_at:new Date().toISOString(),payment_plan:100};

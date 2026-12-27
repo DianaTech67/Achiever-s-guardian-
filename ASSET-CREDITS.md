@@ -1,4 +1,17 @@
-# Decorative asset credits
+# Current artwork and typography
+
+- The student portrait in `dist/assets/guardian-student.webp` was generated with the built-in image tool. See [the design record](VISUAL-REDESIGN.md) for its prompt and use.
+- The violet book and star icon and line icons were drawn for this application. The install icons are PNG exports of `dist/icon.svg`.
+- Plus Jakarta Sans is locally bundled from `@fontsource-variable/plus-jakarta-sans` 5.3.1. The SIL Open Font License is in `dist/fonts/Jakarta-LICENSE.txt` and the presentation copy.
+
+## Study audio
+
+The five optional sound environments in `dist/focus.js` are original Web Audio synthesis for Achievers Guardian. Gentle rain, nature and brown noise use generated waveforms. Lo-fi and soft piano use original note sequences. No recordings, commercial samples, remote streams or third-party music licences are used. Silence is the default.
+
+## Historical credits
+
+The following descriptions refer to previous designs. The current app no longer loads these decorations, photos or fonts.
+
 
 - AG heart monogram: supplied by the founder through [her Pinterest reference](https://pin.it/CvtH9ZXog), resolving to [this pin](https://www.pinterest.com/pin/1106830045959754526/). Stored as `dist/assets/guardian-logo.jpg`; original image unchanged. CSS frames the mark for the header and navigation; `dist/icon.svg` embeds it for the app icon. No AI generation was used for this logo update. Authorship and reuse licence beyond the Pinterest listing have not been independently verified; no exclusive ownership or endorsement is claimed.
 

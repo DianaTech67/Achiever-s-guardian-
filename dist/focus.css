@@ -1,0 +1,210 @@
+.focus-setup fieldset {
+  border: 0;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.focus-setup :is(legend, label),
+.study-sounds label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.focus-setup legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.focus-presets,
+.focus-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.focus-presets button {
+  padding: 9px 3px;
+  font-size: 13px;
+}
+.focus-presets button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--violet);
+}
+.focus-inputs {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+}
+.focus-inputs input,
+.focus-setup select,
+.study-sounds select,
+.study-sounds input {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+}
+.focus-setup .sound-choice {
+  display: block;
+  margin-bottom: 16px;
+}
+.focus-setup .review-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.5;
+  min-height: 44px;
+}
+.focus-setup [hidden],
+.study-sounds [hidden] {
+  display: none !important;
+}
+#focus-validation:empty,
+#focus-prompt:empty,
+.study-sounds .notice:empty {
+  display: none;
+}
+#focus-validation {
+  font-size: 14px;
+  color: var(--ink);
+}
+.focus-recap {
+  font-size: 13px;
+  margin-top: 18px;
+}
+#focus-indicator {
+  display: flex;
+  width: fit-content;
+  gap: 12px;
+  align-items: center;
+  background: var(--lavender);
+  padding: 8px 18px;
+  min-height: 44px;
+  border-radius: 40px;
+  text-decoration: none;
+  font-size: 14px;
+  margin: 12px 0 0 auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.focus-room,
+.focus-summary {
+  background:
+    radial-gradient(ellipse at 99% 0%, color-mix(in srgb, var(--orange) 16%, transparent), transparent 47%),
+    linear-gradient(140deg, var(--lavender), var(--surface2));
+  padding: clamp(18px, 3vw, 44px);
+  text-align: center;
+  border-radius: 32px;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(18px, 3vh, 36px);
+}
+.focus-room header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.focus-room header h1 {
+  font-size: clamp(22px, 2.5vw, 32px);
+  margin: 0;
+}
+.focus-room .actions {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.focus-room:fullscreen {
+  overflow: auto;
+  align-content: safe center;
+  border-radius: 0;
+  background-color: var(--surface);
+}
+.focus-orbit {
+  width: min(100%, clamp(280px, 40vh, 450px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 12px;
+  background: conic-gradient(var(--violet) var(--progress, 0%), var(--line) 0);
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--surface) 40%, transparent),
+    0 18px 40px #40248412;
+  container-type: inline-size;
+}
+.focus-face {
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.focus-face #focus-clock {
+  display: block;
+  aspect-ratio: auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  font-size: clamp(28px, 17cqw, 72px);
+  line-height: 1.24;
+}
+.focus-actions {
+  justify-content: center;
+}
+.focus-actions button {
+  min-width: 132px;
+}
+.study-sounds {
+  display: flex;
+  width: min(100%, 660px);
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  text-align: left;
+  padding: 16px;
+}
+.study-sounds label {
+  flex: 1 1 132px;
+}
+.study-sounds label.sound-choice {
+  flex-basis: 178px;
+}
+.study-sounds input[type='range'] {
+  padding: 0;
+  min-height: 44px;
+  accent-color: var(--violet);
+}
+.study-sounds p {
+  flex-basis: 100%;
+}
+.focus-summary {
+  min-height: 46vh;
+  align-content: center;
+}
+.focus-summary :is(p, h1) {
+  margin: 0;
+}
+.focus-summary strong {
+  font-size: clamp(28px, 4vw, 54px);
+  line-height: 1.2;
+}
+@media (max-width: 520px) {
+  .focus-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .focus-room header {
+    justify-content: center;
+  }
+  .focus-room .actions {
+    gap: 7px;
+  }
+  .focus-actions button {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+  .focus-room .study-sounds label.sound-choice {
+    flex-basis: 100%;
+  }
+}
