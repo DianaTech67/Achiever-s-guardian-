@@ -1,9 +1,100 @@
+const studentPortrait='assets/guardian-student.webp';
 const WELCOME_SLIDES=[
- {tag:'YOUR NEXT CHAPTER STARTS HERE',title:"Hey, ready to get those A's.",body:'A welcoming space for your subjects, your questions and your next breakthrough. Take one idea at a time.',action:'Find my notes',href:'#library',note:'a little focus. a lot of possibility.'},
- {tag:'UNDERSTAND IT. THEN MAKE IT YOURS.',title:'Make the topic make sense.',body:'Find your Senior 1–4 topic, work through the key ideas and compare the reasoning. Bring the part that still feels difficult to Guardian.',action:'Explore my subjects',href:'#library',note:'your questions belong here.'},
- {tag:'A LITTLE MORE ROOM TO EXPLORE',title:'Seven days. More ways to learn.',body:'Try the practical laboratory and voice dictation free for seven days. Start when you are ready. No payment details and no automatic charge.',action:'See my free trial',href:'#lab',note:'try it. understand it. decide.'}
+  {
+    lines:['Learn.','Experiment.','Achieve.'],
+    copy:'Understand difficult concepts, explore science and study with confidence.',
+    label:'Start learning',path:'library',
+    stats:()=>[[profileSubjects().length,'Subjects'],[labTotals.total,'Practicals']]
+  },
+  {
+    lines:['Explore.','Discover.','Understand.'],
+    copy:'Bring scientific concepts to life through interactive virtual experiments.',
+    label:'Explore the lab',path:'lab',
+    stats:()=>[[labTotals.total,'Practicals'],[labTotals.interactive,'Interactive']]
+  },
+  {
+    lines:['Unlock','Your Learning','Potential.'],
+    copy:'One membership. A complete learning experience for students, families and schools.',
+    label:'View plans',path:'membership',
+    stats:()=>[[membershipPlans.length,'Plans'],[studyTools.length,'Core experiences']]
+  }
 ];
-let welcomeSlide=0;
-function welcomeSlideHtml(){const s=WELCOME_SLIDES[welcomeSlide];return `<p class="welcome-eyebrow">${s.tag}</p><h1 id="welcome-title">${esc(s.title)}</h1><p class="welcome-description">${esc(s.body)}</p><div class="actions"><a class="primary" href="${s.href}">${s.action}</a><a class="welcome-secondary" href="#ask">Ask Guardian</a></div><p class="welcome-signature">${s.note}</p>`;}
-function welcomeHome(){welcomeSlide=0;return `<section class="welcome-stage" aria-label="Welcome to Achievers Guardian"><img class="welcome-photo" data-theme-photo="home" src="${LOOK_PHOTOS[currentLook].home}" alt="A welcoming study space"><div class="welcome-shade"></div><div class="welcome-topline"><span class="welcome-brand">ACHIEVERS GUARDIAN</span><span class="welcome-pill">your space to grow</span></div>${labubuCharm('welcome-charm')}<div id="welcome-slide-copy" class="welcome-slide-copy" aria-live="polite">${welcomeSlideHtml()}</div><div class="welcome-controls"><button type="button" class="welcome-step" id="welcome-previous" aria-label="Previous welcome slide">Previous</button><div class="welcome-dots" role="group" aria-label="Choose welcome slide">${WELCOME_SLIDES.map((_,i)=>`<button type="button" data-welcome-slide="${i}" aria-label="Welcome slide ${i+1} of 3" aria-pressed="${i===0}"><span aria-hidden="true"></span></button>`).join('')}</div><span id="welcome-position" class="welcome-position">1 / 3</span><button type="button" class="welcome-step" id="welcome-next" aria-label="Next welcome slide">Next</button></div></section><div class="welcome-paths"><a class="panel welcome-path" href="#library"><span class="welcome-path-icon" aria-hidden="true">▤</span><h2>Pick your topic</h2><p>Your subjects, organised for the next study session.</p></a><a class="panel welcome-path" href="#meetings"><span class="welcome-path-icon" aria-hidden="true">♧</span><h2>Think together</h2><p>Invite your study group and discuss the difficult part.</p></a><a class="panel welcome-path" href="#lab"><span class="welcome-path-icon" aria-hidden="true">✦</span><h2>Try premium, free</h2><p>One seven-day trial of the lab and dictation. Start when ready.</p></a></div><section class="panel welcome-return"><div><p class="overline">READY FOR YOUR NEXT STEP?</p><h2>Keep your goals close.</h2><p>Open your notebook, return to saved notes or make room for revision.</p></div><div class="actions"><a class="secondary" href="#notebook">My notebook</a><a class="secondary" href="#plan">My revision plan</a></div></section>`;}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let next;if(b.dataset.welcomeSlide!==undefined)next=Number(b.dataset.welcomeSlide);else if(b.id==='welcome-next')next=(welcomeSlide+1)%WELCOME_SLIDES.length;else if(b.id==='welcome-previous')next=(welcomeSlide+WELCOME_SLIDES.length-1)%WELCOME_SLIDES.length;else return;if(!Number.isInteger(next)||next<0||next>=WELCOME_SLIDES.length)return;welcomeSlide=next;document.querySelector('#welcome-slide-copy').innerHTML=welcomeSlideHtml();document.querySelector('#welcome-position').textContent=(next+1)+' / 3';document.querySelectorAll('[data-welcome-slide]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.welcomeSlide)===next)));});
+const studyTools=[['library','Learn','Find a topic and ask Guardian'],['lab','Practical Lab','Explore virtual investigations'],['plan','Study Space','Focus or study together']];
+const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let welcomePaused=!!motionPreference?.matches;
+let unmountWelcome=()=>{};
+function welcomeSlideHtml(slide,i){
+  const [first,second,third]=slide.lines;
+  return `<div class="welcome-slide" role="group" aria-roledescription="slide" aria-label="${i+1} of 3" ${i?'inert aria-hidden="true"':'aria-hidden="false"'}>
+    <h1>${first}<br>${second}<br><em>${third}</em></h1>
+    <p>${slide.copy}</p>
+    <div class="hero-actions">
+      <a class="primary" href="#${slide.path}">${slide.label} ${glyph('arrow')}</a>
+      ${slide.stats().map(([n,label])=>`<div><b>${n}</b>${label}</div>`).join('')}
+    </div>
+  </div>`;
+}
+function mountWelcome(){
+  const hero=document.querySelector('.hero');
+  if(!hero?.querySelector)return;
+  const slides=hero.querySelectorAll('.welcome-slide');
+  const dots=hero.querySelectorAll('[data-welcome-slide]');
+  const control=hero.querySelector('#welcome-toggle');
+  const copy=hero.querySelector('#welcome-slide-copy');
+  let current=0,timer,hover=false,focused=false;
+  const events=new AbortController();
+  const listen=(el,name,fn)=>el?.addEventListener(name,fn,{signal:events.signal});
+  function schedule(){
+    clearTimeout(timer);
+    const running=!(welcomePaused||document.hidden||hover||focused);
+    copy.setAttribute('aria-live',running?'off':'polite');
+    if(running)timer=setTimeout(()=>show((current+1)%slides.length),6000);
+  }
+  function show(index){
+    current=index;
+    hero.dataset.slide=String(index);
+    slides.forEach((slide,i)=>{
+      slide.inert=i!==index;
+      slide.setAttribute('aria-hidden',String(i!==index));
+      dots[i].setAttribute('aria-pressed',String(i===index));
+    });
+    schedule();
+  }
+  function playback(){
+    control.setAttribute('aria-label',welcomePaused?'Resume slideshow':'Pause slideshow');
+    control.dataset.paused=String(welcomePaused);
+    schedule();
+  }
+  dots.forEach((dot,index)=>listen(dot,'click',()=>show(index)));
+  listen(control,'click',()=>{
+    welcomePaused=!welcomePaused;
+    if(!welcomePaused)hover=focused=false;
+    playback();
+  });
+  listen(hero,'pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule();}});
+  listen(hero,'pointerleave',()=>{hover=false;schedule();});
+  listen(hero,'focusin',()=>{focused=true;schedule();});
+  listen(hero,'focusout',e=>{focused=hero.contains(e.relatedTarget);schedule();});
+  listen(document,'visibilitychange',schedule);
+  listen(window,'pagehide',()=>clearTimeout(timer));
+  listen(window,'pageshow',schedule);
+  listen(motionPreference,'change',()=>{welcomePaused=motionPreference.matches;playback();});
+  unmountWelcome=()=>{clearTimeout(timer);events.abort();};
+  playback();
+}
+function welcomeHome(){
+
+ const topics=profileTopics().filter(t=>t.coverage!=='index');
+ const subjects=profileSubjects().filter(s=>topics.some(t=>t.subject===s.id)).slice(0,7);
+ const counts=subjects.map(s=>topics.filter(t=>t.subject===s.id).length);
+ return `<section class="hero" data-slide="0" aria-roledescription="carousel" aria-label="Explore Achievers Guardian">
+ <div class="hero-left"><div id="welcome-slide-copy">${WELCOME_SLIDES.map(welcomeSlideHtml).join('')}</div>
+ <div class="slide-controls">
+  ${WELCOME_SLIDES.map((s,i)=>`<button data-welcome-slide="${i}" aria-label="Welcome slide ${i+1} of 3" aria-pressed="${i===0}"></button>`).join('')}
+  <button id="welcome-toggle" aria-label="Pause slideshow"><span aria-hidden="true"></span></button>
+ </div></div>
+ <div class="portrait"><div class="orbit"></div><img src="${studentPortrait}" alt="Smiling student carrying books and a backpack" width="768" height="960"><i></i>
+ <a class="float level" href="#library">${glyph('cap')}<div><b>S1 – S4</b>Study levels</div></a>
+ <a class="float chart" href="#library" aria-label="Guides and overviews by subject. ${subjects.map((s,i)=>s.name+' '+counts[i]).join(', ')}"><b>Study guides</b><div>${counts.map((n,i)=>`<span title="${subjects[i].name} · ${n}" style="height:${100*n/Math.max(...counts)}%"></span>`).join('')}</div></a></div></section>
+ <section class="features"><h2>Study tools</h2><div class="tool-grid">${studyTools.map(([id,t,desc])=>`<a class="tool-card" href="#${id}">${glyph(id)}${glyph('arrow')}<h3>${t}</h3><p>${desc}</p></a>`).join('')}</div></section>${homeProgress()}`;
+}

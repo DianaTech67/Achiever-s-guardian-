@@ -1,84 +1,683 @@
-/* Every workspace is selected from the activity, never from a generic lab photo. */
-const LAB_REFERENCE='assets/lab-apparatus.png';
-let chosenPractical='ohms-law',labSubject='',labQuery='',labTab='bench',labTrials={},labReports={},labGuideSteps={};
-try{labReports=JSON.parse(localStorage.getItem('guardian-lab-reports')||'{}')||{};}catch{}
-if(typeof labReports!=='object'||Array.isArray(labReports))labReports={};
-const selectedPractical=()=>PRACTICALS.find(p=>p.id===chosenPractical)||null;
-function matchingPracticals(){return PRACTICALS.filter(p=>(!labSubject||p.subject===labSubject)&&(!labQuery||(p.title+' '+p.subject+' '+(p.tags||'')+' '+p.equipment.join(' ')).toLowerCase().includes(labQuery.toLowerCase().trim())));}
-function alignPracticalSelection(){const matches=matchingPracticals();if(!matches.some(p=>p.id===chosenPractical))chosenPractical=matches[0]?.id||'';return matches;}
-const MODEL_CONTROLS={
- circuit:[['Potential difference / V',0,6,.5,3],['Resistance / Ω',5,20,5,10]],
- pendulum:[['Length / m',.2,1.4,.1,1]],
- density:[['Displaced volume / cm³',5,50,5,20],['Mass / g',10,200,10,60]],
- osmosis:[['Initial strip mass / g (example)',1,8,.2,4],['Final strip mass / g (example)',1,8,.2,4.4]],
- microscope:[['Eyepiece magnification',10,10,1,10],['Objective magnification',4,40,4,4]],
- filtration:[['Demonstration progress / %',0,100,25,0]],
- neutralization:[['Alkali delivered / mL',0,50,1,0]],
- chromatography:[['Solvent-front distance / cm',2,10,1,6]],
- spring:[['Load / N',0,5,.5,2],['Spring constant / N m⁻¹',10,100,10,20]],
- lever:[['Force / N',1,10,1,4],['Perpendicular distance / m',.1,1,.1,.5]],
- refraction:[['Incidence angle to normal / °',0,75,5,40],['Transparent medium refractive index',1.3,1.7,.1,1.5]],
- expansion:[['Warm-water bath temperature setting / °C',20,60,5,20]]
+let labYear = '',
+  labSettings = {},
+  chosenPractical = 'ohms-law',
+  labSubject = '',
+  labQuery = '',
+  labTab = 'bench',
+  labView = 'setup',
+  labExpanded = false;
+const selectedPractical = () => PRACTICALS.find((p) => p.id === chosenPractical) || null;
+function labTopic(p) {
+  const link = labTopics[p.id];
+  return link
+    ? 'S' + link[0] + ' · Term ' + link[1] + ' · ' + link[3] + ' · PDF p. ' + link[2]
+    : 'Level awaiting review';
+}
+function flatModel(p) {
+  return ['diffusion', 'probability', 'reflection'].includes(p.mode);
+}
+function matchingPracticals() {
+  return PRACTICALS.filter(
+    (p) =>
+      (!labYear || String(labTopics[p.id]?.[0] || 'pending') === labYear) &&
+      (!labSubject || p.subject === labSubject) &&
+      (!labQuery ||
+        (
+          p.title +
+          ' ' +
+          p.id.replaceAll('-', ' ') +
+          ' ' +
+          (labTopics[p.id]?.[3] || '') +
+          ' ' +
+          p.aim +
+          ' ' +
+          p.subject +
+          ' ' +
+          (p.tags || '') +
+          ' ' +
+          p.equipment.join(' ')
+        )
+          .toLowerCase()
+          .includes(labQuery.toLowerCase().trim())),
+  );
+}
+function alignPracticalSelection() {
+  const matches = matchingPracticals();
+  if (!matches.some((p) => p.id === chosenPractical)) chosenPractical = matches[0]?.id || '';
+  return matches;
+}
+function practicalModeLabel(p) {
+  if (flatModel(p)) return 'Interactive diagram';
+  if (['osmosis', 'microscope'].includes(p.mode)) return 'Calculation tool';
+  if (['expansion', 'filtration'].includes(p.mode)) return 'Qualitative demonstration';
+  return p.mode === 'guided'
+    ? 'Guided practical'
+    : p.mode === 'spreadsheet'
+      ? 'Interactive ICT workspace'
+      : 'Interactive simulation';
+}
+// Each card shows the type of activity separately from its curriculum placement.
+const labGlyphs = {
+  circuit: 'M14 2 4 14h7l-1 8 10-12h-7z',
+  pendulum: 'M4 3h16M12 3l5 12M4 14q2 6 8 6M17 15a3 3 0 1 1-0.01 0',
+  density: 'M8 3h9M9 3v17m7-17v17M6 21h13M10 8h2m-2 4h3m-3 4h2',
+  reflection: 'M3 19h18M3 8l9 11 9-11M12 4v3m0 3v3',
+  spring: 'M6 3h12M12 3v3l-4 2 8 3-8 3 4 2v2M9 18h6v3H9z',
+  lever: 'M2 13l20-4M12 11l-4 9h8zM4 5v7m-2-4 2 3 2-3',
+  refraction: 'M2 12h20M5 3l7 9 3 9M12 3v2m0 3v1m0 6v1m0 3v2',
+  expansion: 'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8M18 6h3m-3 4h2',
+  probability: 'M12 2a10 10 0 1 1-0.01 0M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7',
+  spreadsheet: 'M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 9v11',
+  Biology: 'M5 18C1 7 10 4 21 3c-1 12-5 19-16 15Zm-2 3L16 8m-6 6V9m0 5h5',
+  Chemistry: 'M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  Geography: 'M12 2a10 10 0 1 1-.01 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
+  guided: 'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12l2 2 5-4M8 17h8',
 };
-function labControlHtml(p){if(p.mode==='microscope')return '<div class="field"><label for="model-a">Eyepiece: 10×</label><input id="model-a" value="10" type="hidden"></div><div class="field"><label for="model-b">Objective magnification</label><select id="model-b"><option value="4">4×</option><option value="10">10×</option><option value="40">40×</option></select></div>';return (MODEL_CONTROLS[p.mode]||[]).map(([name,min,max,step,value],i)=>`<div class="field"><label for="model-${i?'b':'a'}">${esc(name)}: <output id="model-value-${i}">${value}</output></label><input id="model-${i?'b':'a'}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" ${min===max?'disabled':''}></div>`).join('');}
-function practicalModeLabel(p){return p.mode==='guided'?'Guided practical':p.mode==='spreadsheet'?'Interactive ICT workspace':'Interactive 3D apparatus';}
-function practicalPickerHtml(filtered){const subjects=[...new Set(PRACTICALS.map(p=>p.subject))];return `${pageHero('lab')}<section class="panel lab-picker"><p class="overline">YOUR PRACTICAL STUDIO</p><h2>Choose the practical you actually need.</h2><p>Physics, Biology, Chemistry, ICT and other practical subjects have their own tools and methods.</p><div class="lab-filters"><div class="field"><label for="lab-subject">Subject</label><select id="lab-subject"><option value="">All practical subjects</option>${subjects.map(s=>`<option ${s===labSubject?'selected':''}>${esc(s)}</option>`).join('')}</select></div><div class="field"><label for="lab-search">Find an activity or apparatus</label><input id="lab-search" value="${esc(labQuery)}" placeholder="Try density, spreadsheet, microscope or refraction"></div></div><div class="field"><label for="practical-choice">Choose a practical (${filtered.length} available)</label><select id="practical-choice" ${filtered.length?'':'disabled'}>${filtered.length?filtered.map(x=>`<option value="${x.id}" ${chosenPractical===x.id?'selected':''}>${esc(x.subject+' · '+x.title)} · ${practicalModeLabel(x)}</option>`).join(''):'<option value="">No matching activities</option>'}</select></div><p class="notice">${PRACTICALS.length} original activities. This catalogue is not every practical in the curriculum. Subject-specific references and remaining teacher-review needs are recorded below.</p></section>`;}
-function virtualLab(){const matches=alignPracticalSelection(),p=selectedPractical(),picker=practicalPickerHtml(matches);if(!p)return picker+'<section class="panel empty"><h2>No matching practical.</h2><p>Try another topic or apparatus, or clear the search. An unrelated practical will not be shown.</p><button class="secondary" id="lab-clear-search">Clear practical search</button></section>';return `${picker}<section class="panel lab-scenario"><span class="pill">${esc(p.subject)} · ${practicalModeLabel(p)}</span><h2>${esc(p.title)}</h2><p>${esc(p.scenario)}</p><p class="lab-safety"><b>Before you begin:</b> ${esc(p.safety)}</p></section><div class="lab-tabs" role="group" aria-label="Practical views">${[['bench',p.mode==='spreadsheet'?'Computer workspace':p.mode==='guided'?'Activity workspace':'3D workbench'],['reference','Apparatus & setup'],['drawing',p.subject==='ICT'?'Layout guide':'Drawing guide'],['report','My report']].map(([id,t])=>`<button class="${labTab===id?'primary':'secondary'}" data-lab-tab="${id}" aria-pressed="${labTab===id}">${t}</button>`).join('')}</div><div id="lab-content">${labTab==='report'?labReportHtml(p):labTab==='drawing'?labDrawingHtml(p):labTab==='reference'?labReferenceHtml(p):labBenchHtml(p)}</div><section class="panel"><h2>Your investigation guide</h2><div class="two-col"><div><h3>Aim</h3><p>${esc(p.aim)}</p><h3>Prediction / hypothesis or design goal</h3><p>${esc(p.hypothesis)}</p><h3>Variables or design choices</h3><p><b>Change:</b> ${esc(p.variables.independent)}<br><b>Observe / measure:</b> ${esc(p.variables.dependent)}<br><b>Keep the same:</b> ${esc(p.variables.controls.join('; '))}</p></div><div><h3>Method</h3><ol>${p.procedure.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div><details><summary>Think about evidence and your conclusion</summary><p>${esc(p.expected)}</p><p>${esc(p.conclusion)}</p><p>Support your conclusion with results. Explain uncertainty, limitations and a realistic improvement.</p></details><p class="notice"><a href="${esc(p.source)}" target="_blank" rel="noopener">NCDC subject syllabus</a> · ${esc(p.review)}</p></section>`;}
-function labReferenceHtml(p=selectedPractical()){if(!p)return '';return `<section class="panel activity-setup"><p class="overline">${esc(p.subject)} · ${esc(p.title)}</p><h2>The correct tools for this activity</h2><p>${p.subject==='ICT'?'This is a computer practical: use the software and digital files listed for this task.':'Identify each item and explain its purpose before starting. The list belongs to this selected practical only.'}</p><div class="apparatus-cards">${p.equipment.map((x,i)=>`<article><span aria-hidden="true">${p.subject==='ICT'?'▤':'◇'}</span><h3>${esc(x)}</h3><p>${esc(apparatusPurpose(x,p))}</p></article>`).join('')}</div><h3>Set it up</h3><ol>${p.procedure.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="notice">${p.mode==='guided'?'This activity has a planning workspace, not a functioning 3D simulation.':p.mode==='spreadsheet'?'Use Computer workspace to edit readings, calculate means, inspect the chart and download CSV.':'Use 3D workbench to rotate and identify the activity’s solid apparatus model. Models simplify dimensions and materials.'}</p></section>`;}
-function apparatusPurpose(item,p){const s=item.toLowerCase();if(/balance/.test(s))return 'Measure mass; record the unit and instrument precision.';if(/timer|stopwatch/.test(s))return 'Measure a stated time interval; repeat to reduce reaction-time effects.';if(/rule|ruler|tape measure/.test(s))return 'Measure length from the correct reference points and record units.';if(/ammeter/.test(s))return 'Measure current in series with the component.';if(/voltmeter/.test(s))return 'Measure potential difference across the component in parallel.';if(/spreadsheet/.test(s))return 'Organise rows and columns, calculate with formulas and check a chart.';if(/filter paper/.test(s))return 'Retain the insoluble residue while liquid passes through.';if(/data|readings|recording|sheet|paper/.test(s))return 'Record original observations clearly before interpreting them.';if(/goggle|eye protection/.test(s))return 'Protect eyes according to the teacher’s school-laboratory procedure.';if(/microscope/.test(s))return 'Observe a prepared specimen; begin with the lowest-power objective.';if(/filter paper/.test(s))return 'Retain the insoluble residue while liquid passes through.';return 'Use this item for the role stated in the selected activity’s method; follow its safety guidance.';}
-function equipmentPanel(p){return `<aside class="panel equipment-panel"><p class="overline">${p.subject==='ICT'?'DIGITAL TOOLKIT':'EQUIPMENT CHECKLIST'}</p><h3>What will you need?</h3>${p.equipment.map(x=>`<label class="equipment-item"><input type="checkbox" aria-label="Identified ${esc(x)}"><span>${esc(x)}</span></label>`).join('')}<a class="small-button" href="#voice">Talk through what’s confusing</a><p class="notice">${p.subject==='ICT'?'Use the listed school software to create the actual file. This page supports planning and reporting; the interactive spreadsheet belongs to its own activity.':'Prepare here, then practise using the actual equipment under the appropriate supervision.'}</p></aside>`;}
-function labBenchHtml(p){let work;if(p.mode==='spreadsheet')work=labSpreadsheetHtml();else if(p.mode==='guided')work=`<h3>${esc(p.title)} workspace</h3><p>This guided activity uses its own equipment, method and report. It does not pretend to be a working 3D simulation.</p>${labReferenceHtml(p)}<p><button class="primary" data-lab-tab="report">Plan and write this practical</button></p>`;else work=`<div class="bench-toolbar"><b>Explore ${esc(p.title.toLowerCase())}</b><div class="actions"><button class="small-button" id="bench-in" aria-label="Zoom in">＋</button><button class="small-button" id="bench-out" aria-label="Zoom out">−</button><button class="small-button" id="bench-reset">Reset view</button>${p.mode==='pendulum'?'<button class="small-button" id="bench-play">Pause motion</button>':''}</div></div><div id="bench-canvas"><noscript>Enable JavaScript to explore the 3D apparatus.</noscript></div><p id="bench-part" class="notice" role="status">Drag to rotate. Tap an object to identify it. Zoom with ＋ / −.</p><p class="notice">Solid apparatus model with simplified dimensions. Controls provide labelled ideal readings or calculations, not real observations. ${p.mode==='osmosis'?'The masses are entered examples; they do not predict tissue behaviour.':''}</p>${labControlHtml(p)}<div id="model-reading" class="model-reading" aria-live="polite"></div><button class="primary" id="lab-record">Record model reading</button><div id="lab-trials"></div>`;return `<div class="lab-workspace"><section class="panel bench-panel">${work}</section>${equipmentPanel(p)}</div>`;}
-let labSpreadsheetRows=[[2.1,2.3,2.2],[3.8,4,4.2],[5.9,6.1,6]];
-function spreadsheetMean(values){if(!Array.isArray(values)||!values.length||values.some(v=>v===''||(typeof v==='string'&&!v.trim())||v===null||!Number.isFinite(Number(v))||Math.abs(Number(v))>1e9))return null;return values.reduce((n,v)=>n+Number(v),0)/values.length;}
-function labSpreadsheetHtml(){return `<div class="computer-practical"><div class="computer-toolbar"><span aria-hidden="true">▤</span><b>ICT · Spreadsheet practice</b><span>Readings.csv</span></div><p>Enter repeated readings for each sample group. The mean uses the same reasoning as a spreadsheet AVERAGE formula. Example values are supplied; replace them with your own anonymous data.</p><div class="table-scroll"><table class="practice-sheet"><caption>Sample-group readings · use the same measurement and units throughout</caption><thead><tr><th>Group</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Mean</th><th>Equivalent formula</th></tr></thead><tbody>${labSpreadsheetRows.map((r,i)=>`<tr><th>${i+1}</th>${r.map((v,j)=>`<td><input type="number" step="any" data-sheet-row="${i}" data-sheet-col="${j}" aria-label="Group ${i+1}, trial ${j+1}" value="${esc(v)}"></td>`).join('')}<td id="sheet-mean-${i}">${spreadsheetMean(r)===null?'Check values':spreadsheetMean(r).toFixed(3)}</td><td><code>=AVERAGE(B${i+2}:D${i+2})</code></td></tr>`).join('')}</tbody></table></div><div class="actions"><button class="secondary" id="sheet-add">Add sample group</button><button class="secondary" id="sheet-download">Download calculated CSV</button></div><div id="sheet-chart"></div><p id="sheet-status" role="status">Check one mean manually: add the three readings and divide by three.</p><details><summary>Explain the result as a report</summary><p>State the purpose of the table, label the measured quantity and unit in your report, describe the pattern in group means and support it with values. Different groups are categories here, so a column chart is appropriate. A scatter plot is better when both axes are paired numerical measurements, such as voltage and current.</p></details></div>`;}
-function spreadsheetChartHtml(){const vals=labSpreadsheetRows.map(spreadsheetMean);if(vals.some(x=>x===null))return '<p class="notice">Complete all rows with valid numeric readings before charting or exporting. Blank cells are not treated as zero.</p>';const lo=Math.min(0,...vals),hi=Math.max(0,...vals),range=hi-lo||1,zero=230-(0-lo)/range*180;return `<svg class="spreadsheet-chart" viewBox="0 0 560 290" role="img" aria-label="Column chart of mean readings by sample group. Exact values are in the table above."><path d="M55 30V230H535" fill="none" stroke="currentColor"/><path d="M55 ${zero}H535" stroke="currentColor" opacity=".3"/>${vals.map((v,i)=>{const w=420/vals.length,x=70+i*w,y=230-(v-lo)/range*180;return `<rect x="${x}" y="${Math.min(y,zero)}" width="${Math.max(8,w-12)}" height="${Math.max(1,Math.abs(zero-y))}" fill="currentColor" opacity=".6"/><text x="${x+w/2-6}" y="255" text-anchor="middle">${i+1}</text><text x="${x+w/2-6}" y="${Math.max(22,Math.min(y,zero)-8)}" text-anchor="middle">${v.toFixed(2)}</text>`;}).join('')}<text x="270" y="282" text-anchor="middle">Sample group</text><text x="10" y="18">Mean reading</text></svg>`;}
-function updateSpreadsheetResults(){labSpreadsheetRows.forEach((r,i)=>{const el=document.querySelector('#sheet-mean-'+i);if(el)el.textContent=spreadsheetMean(r)===null?'Check values':spreadsheetMean(r).toFixed(3);});const chart=document.querySelector('#sheet-chart');if(chart)chart.innerHTML=spreadsheetChartHtml();}
-function spreadsheetCSV(){if(labSpreadsheetRows.some(r=>spreadsheetMean(r)===null))return null;return ['Sample group,Trial 1,Trial 2,Trial 3,Mean',...labSpreadsheetRows.map((r,i)=>[i+1,...r.map(Number),spreadsheetMean(r)].join(','))].join('\r\n');}
-function labDrawingHtml(p){if(p.subject==='ICT')return '<section class="panel"><h2>Spreadsheet layout and output</h2><p>Use one row per sample group. Put group labels in column A, repeated readings in B–D and the calculated mean in E. Enter =AVERAGE(B2:D2) in E2 and fill down, checking that each formula refers to its own row.</p><p>Give your table a title and state the measured quantity and unit. Select sample-group labels and means for a column chart. Use a scatter chart instead when plotting two paired numerical variables.</p><p>Save the original workbook in your school spreadsheet app; CSV exports values but does not preserve spreadsheet formulas or chart objects.</p></section>';if(p.mode==='guided')return `<section class="panel"><h2>${esc(p.title)}: plan your output</h2><p>${esc(p.conclusion)}</p><p>Use an appropriate table, field sketch, design drawing or performance plan for this activity. Label observations accurately and explain how they meet its aim. No unrelated science diagram is supplied.</p>${labReferenceHtml(p)}</section>`;const drawings={circuit:'<path d="M75 100H175M235 100H350V260H75V100M175 100V50H235V100"/><rect x="175" y="88" width="60" height="24"/><circle cx="205" cy="50" r="20"/><circle cx="350" cy="175" r="22"/><path d="M100 245V275M113 251V269"/><text x="199" y="57">V</text><text x="343" y="182">A</text><text x="165" y="143">Resistor</text><text x="75" y="300">Low-voltage cell</text>',pendulum:'<path d="M80 310V65H280M220 65V260"/><circle cx="220" cy="273" r="14"/><path d="M275 70V259M270 70h10M270 259h10"/><text x="290" y="175">Length:</text><text x="290" y="199">pivot to centre</text><text x="245" y="290">Bob</text>',microscope:'<path d="M130 300h180l-20-20H150ZM150 280V100h75M225 70h35v30h-35ZM220 100v65h40v-65M230 165v35h20v-35M160 220h140M190 225v55"/><text x="285" y="88">Eyepiece</text><text x="278" y="190">Objective</text><text x="310" y="224">Stage</text>',filtration:'<path d="M160 65h140l-55 90v65h-30v-65ZM180 80h100l-50 65ZM180 235v75h100v-75M120 300V80h40"/><text x="310" y="90">Filter paper</text><text x="305" y="145">Residue</text><text x="300" y="280">Filtrate</text>',chromatography:'<path d="M110 60v250h270V60M200 75h80v220h-80ZM120 275h250M200 250h80M200 110h80M220 160h40M220 210h40"/><text x="290" y="110">Solvent front</text><text x="290" y="250">Pencil baseline</text><text x="130" y="340">Solvent below starting spot</text>',neutralization:'<path d="M120 310V40h120M225 50h30v180h-30ZM240 230v20M210 230h60M220 265h40v20l45 50H175l45-50Z"/><text x="280" y="120">Burette</text><text x="285" y="230">Tap</text><text x="320" y="320">Flask</text>'};Object.assign(drawings,{density:'<path d="M90 60v240h90V60M270 60v240h90V60M95 200h80M275 160h80M300 220h30v45h-30"/><text x="45" y="330">Initial volume V1</text><text x="255" y="330">Final volume V2</text><text x="360" y="165">Meniscus</text><text x="355" y="255">Solid</text>',spring:'<path d="M100 310V55h170M240 55v30l-20 15 40 15-40 15 40 15-40 15 40 15-20 15v70M220 260h40v35h-40M310 70v225"/><text x="330" y="170">Scale</text><text x="145" y="345">Load / force</text>',lever:'<path d="M60 170h360M240 170l-35 90h70ZM120 170v90M100 260h40v35h-40M120 140h120"/><text x="95" y="120">Perpendicular distance</text><text x="280" y="255">Pivot</text>',refraction:'<path d="M65 170h360M245 55v245M140 65l105 105 55 110"/><text x="80" y="145">Air</text><text x="75" y="220">Transparent medium</text><text x="260" y="70">Normal</text>',expansion:'<path d="M110 160v150h250V160M115 255h240M215 170v50l-35 70h100l-35-70v-50M215 170c-55-70-20-100 15-100s70 30 15 100M320 130v120"/><text x="285" y="85">Balloon</text><text x="285" y="285">Air in flask</text><text x="110" y="345">Warm-water bath</text>'});const basic='<path d="M100 100v190h130V100M270 100v190h130V100M105 210h120M275 210h120M150 150h20v95h-20M320 150h20v95h-20"/><text x="95" y="330">Label specimen and liquid</text>';return `<section class="panel drawing-guide"><h2>From real apparatus to a clear drawing</h2><p>Compare this simplified reference with the 3D object. Draw only what the task asks for. Use clean, single pencil lines and straight label lines; write a title and units. Biological drawings should show the specimen you actually observe.</p>${p.mode==='guided'?'<p>Make an observational sketch or design appropriate to this activity; no activity-specific drawing is supplied yet.</p>':`<svg viewBox="0 0 500 370" role="img" aria-label="Simplified ${esc(p.title)} drawing guide"><g fill="none" stroke="currentColor" stroke-width="2">${drawings[p.mode]||basic}</g></svg>`}<p class="notice">This is a schematic guide, not a mark scheme. ${p.mode==='microscope'?'The apparatus sketch shows a microscope; for onion cells, draw the cells in your actual field of view and state magnification.':p.mode==='density'?'For displacement, draw the measuring cylinder before and after immersion, mark both meniscus readings and show the fully submerged solid.':''}</p></section>`;}
-const REPORT_FIELDS=[['aim','Aim'],['hypothesis','Prediction / hypothesis, where appropriate'],['variables','Variables / design choices and controls'],['equipment','Apparatus and materials'],['procedure','Procedure and safety'],['results','Results: table, units, observations and drawings'],['analysis','Analysis: calculations, patterns and evidence'],['conclusion','Conclusion: answer the scenario using evidence'],['evaluation','Limitations, uncertainty and improvements']];
-function labReportHtml(p){const r=labReports[p.id]||{};return `<section class="panel report-sheet"><p class="overline">YOUR EVIDENCE. YOUR WORDS.</p><h2>Build your practical report</h2><p>Explain what happened and why. Connect your evidence to the scenario rather than copying a definition. For a design or performance activity, describe your objective, choices, criteria and evaluation instead of forcing a hypothesis.</p><p class="notice">Drafts stay in this browser when you choose Save. On a shared phone, download your report and clear the saved draft when finished.</p>${REPORT_FIELDS.map(([id,label])=>`<div class="field"><label for="report-${id}">${label}</label><textarea id="report-${id}" rows="3" placeholder="Write your own reasoning…">${esc(r[id]||'')}</textarea></div>`).join('')}<div class="actions"><button class="primary" id="lab-save-report">Save draft on this browser</button><button class="secondary" id="lab-download-report">Download report</button><button class="small-button" id="lab-clear-report">Clear this saved draft</button></div><p id="report-status" role="status"></p></section>`;}
-function updateModelReading(){const p=selectedPractical(),a=document.querySelector('#model-a'),b=document.querySelector('#model-b');if(!a)return;[a,b].forEach((x,i)=>{const el=document.querySelector('#model-value-'+i);if(x&&el)el.textContent=x.value;});const r=modelReading(p.mode,Number(a.value),Number(b?.value||1));document.querySelector('#model-reading').innerHTML=`<strong>${r.value.toFixed(p.mode==='microscope'?0:2)} ${esc(r.unit)}</strong><p>${esc(r.detail)}</p>`;}
-function renderLabTrials(){const host=document.querySelector('#lab-trials');if(!host)return;const rows=labTrials[chosenPractical]||[];host.innerHTML=rows.length?`<div class="table-scroll"><table><caption>Simulated trials · ${esc(selectedPractical().title)}</caption><thead><tr><th>Trial</th><th>Setting / conditions</th><th>Model result</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.detail)}</td><td>${r.value.toFixed(2)} ${esc(r.unit)}</td></tr>`).join('')}</tbody></table></div><button class="small-button" id="lab-clear-trials">Clear these readings</button>`:'<p class="notice">Try a setting, record it, then compare another trial.</p>';}
-function mountVirtualLab(){const p=selectedPractical();if(!p)return;if(labTab==='bench'&&p.mode==='spreadsheet'){updateSpreadsheetResults();return;}if(labTab==='bench'&&p.mode!=='guided'){mountLab3D(p.mode);updateModelReading();renderLabTrials();}}
-function refreshVirtualLab(){disposeLab3D();document.querySelector('#main').innerHTML=virtualLab();applyStudentTheme(currentLook);mountVirtualLab();}
-function collectReport(){return Object.fromEntries(REPORT_FIELDS.map(([id])=>[id,document.querySelector('#report-'+id)?.value||'']));}
-function reportText(){const p=selectedPractical(),r=collectReport();return `${p.subject}: ${p.title}\nScenario: ${p.scenario}\n\n`+REPORT_FIELDS.map(([id,name])=>`${name}\n${r[id]}\n`).join('\n')+'\nSimulations provide model values, not real experimental observations.\n';}
-document.addEventListener('input',e=>{if(e.target.id?.startsWith('report-'))labReports[chosenPractical]=collectReport();if(e.target.id==='model-a'||e.target.id==='model-b')updateModelReading();if(e.target.dataset?.sheetRow!==undefined){const r=Number(e.target.dataset.sheetRow),c=Number(e.target.dataset.sheetCol);if(labSpreadsheetRows[r]&&c>=0&&c<3){labSpreadsheetRows[r][c]=e.target.value;updateSpreadsheetResults();}}if(e.target.id==='lab-search'){labQuery=e.target.value;const caret=e.target.selectionStart;alignPracticalSelection();labTab='bench';refreshVirtualLab();const field=document.querySelector('#lab-search');field?.focus?.();if(typeof caret==='number')field?.setSelectionRange?.(caret,caret);}});
-document.addEventListener('change',e=>{if(e.target.id==='model-b')updateModelReading();if(e.target.id==='lab-subject'){labSubject=e.target.value;labQuery='';alignPracticalSelection();labTab='bench';refreshVirtualLab();}if(e.target.id==='practical-choice'&&e.target.value&&matchingPracticals().some(p=>p.id===e.target.value)){chosenPractical=e.target.value;labTab='bench';refreshVirtualLab();}});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lab-clear-search'){labQuery='';alignPracticalSelection();refreshVirtualLab();return;}if(b.id==='sheet-add'){if(labSpreadsheetRows.length>=12){toast('This focused exercise supports twelve groups. Export to continue in a full spreadsheet app.');return;}labSpreadsheetRows.push(['','','']);refreshVirtualLab();return;}if(b.id==='sheet-download'){const csv=spreadsheetCSV();if(csv===null){toast('Complete each trial with a valid numeric value before exporting.');return;}downloadText('guardian-spreadsheet-results.csv',csv);toast('Calculated values exported. Keep a workbook separately for editable formulas and charts.');return;}if(b.dataset.labTab){labTab=b.dataset.labTab;refreshVirtualLab();return;}if(!selectedPractical())return;if(b.id==='lab-record'){const a=document.querySelector('#model-a'),bb=document.querySelector('#model-b');if(!a)return;const rows=labTrials[chosenPractical]||(labTrials[chosenPractical]=[]);if(rows.length>=30){toast('You have 30 trials. Clear these before recording more.');return;}rows.push(modelReading(selectedPractical().mode,Number(a.value),Number(bb?.value||1)));renderLabTrials();}if(b.id==='lab-clear-trials'){labTrials[chosenPractical]=[];renderLabTrials();}if(b.id==='lab-save-report'){labReports[chosenPractical]=collectReport();try{localStorage.setItem('guardian-lab-reports',JSON.stringify(labReports));document.querySelector('#report-status').textContent='Draft saved on this browser.';}catch{document.querySelector('#report-status').textContent='Storage unavailable. Download your report to keep it.';}}if(b.id==='lab-download-report')downloadText('guardian-'+chosenPractical+'-report.txt',reportText());if(b.id==='lab-clear-report'){delete labReports[chosenPractical];try{localStorage.setItem('guardian-lab-reports',JSON.stringify(labReports));}catch{}REPORT_FIELDS.forEach(([id])=>document.querySelector('#report-'+id).value='');document.querySelector('#report-status').textContent='This practical draft has been cleared.';}});
+function labCard(p) {
+  const svg = labGlyphs[p.mode] || labGlyphs[p.subject] || labGlyphs.guided;
+  const level = labTopics[p.id]?.[0];
+  return `<button type="button" class="experiment-card" data-investigation="${p.id}" aria-pressed="${p.id === chosenPractical}">
+    <span class="experiment-symbol"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="${svg}"/></svg></span>
+    <span class="experiment-info"><small>${esc(p.subject)}${level ? ' · S' + level : ''}</small>
+    <strong>${esc(p.title)}</strong><span>${practicalModeLabel(p)}</span></span>
+  </button>`;
+}
+function practicalPickerHtml(filtered) {
+  const subjects = [...new Set(PRACTICALS.map((p) => p.subject))];
+  const count = filtered.length;
+  return `${pageHero('lab')}<section class="lab-picker" aria-label="Investigation catalogue">
+    <div class="lab-filters">
+      <div class="field"><label for="lab-search">Find an investigation</label>
+        <input id="lab-search" value="${esc(labQuery)}" placeholder="Topic or apparatus"></div>
+      <div class="field"><label for="lab-subject">Subject</label>
+        <select id="lab-subject"><option value="">All subjects</option>
+        ${subjects.map((s) => `<option ${s === labSubject ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div class="field"><label for="lab-year">Topic level</label>
+        <select id="lab-year">${['', '1', '2', '3', '4', 'pending'].map((y) => `<option value="${y}" ${labYear === y ? 'selected' : ''}>${!y ? 'All levels' : y === 'pending' ? 'Awaiting review' : 'S' + y}</option>`).join('')}</select></div>
+    </div>
+    <div class="lab-browse">
+      <h2 role="status">${count ? count + (count === 1 ? ' investigation' : ' investigations') : 'No matching activities'}</h2>
+      ${labYear || labQuery || labSubject ? '<button id="lab-clear-search">Clear all filters</button>' : ''}
+      ${count > 2 ? `<button id="lab-browse-all" aria-controls="lab-cards" aria-expanded="${labExpanded}">${labExpanded ? 'Show fewer' : 'Show all'}</button>` : ''}
+    </div><div id="lab-cards" class="${labExpanded ? 'expanded' : ''}">${filtered.map(labCard).join('')}</div>
+  </section>`;
+}
+function virtualLab() {
+  const requested = typeof queryValue === 'function' && queryValue('activity');
+  if (requested) {
+    if (!PRACTICALS.some((p) => p.id === requested)) {
+      return '<section class="panel"><h2>Investigation unavailable</h2><a href="#lab">Browse Practical Lab</a></section>';
+    }
+    chosenPractical = requested;
+    labYear = labQuery = labSubject = '';
+    labTab = 'bench';
+    labView = 'setup';
+    labExpanded = false;
+  }
+  return '<div id="lab-root">' + labPage() + '</div>';
+}
+function labMethod(p) {
+  return `<ol class="lab-method">${p.procedure.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+}
+function apparatusPurpose(item) {
+  const s = item.toLowerCase();
+  if (/balance/.test(s) && !s.includes('balanced'))
+    return 'Measure mass; record the unit and instrument precision.';
+  if (/timer|stopwatch/.test(s))
+    return 'Measure a stated time interval; repeat to reduce reaction-time effects.';
+  if (/ruler|metre rule|tape measure/.test(s))
+    return 'Measure length from the correct reference points and record units.';
+  if (/ammeter/.test(s)) return 'Measure current in series with the component.';
+  if (/voltmeter/.test(s)) return 'Measure potential difference across the component in parallel.';
+  if (/spreadsheet/.test(s)) return 'Organise rows and columns, calculate with formulas and check a chart.';
+  if (/filter paper/.test(s)) return 'Retain the insoluble residue while liquid passes through.';
+  if (/goggle|eye protection/.test(s))
+    return 'Protect eyes according to the teacher’s school-laboratory procedure.';
+  if (/microscope/.test(s)) return 'Observe a prepared specimen; begin with the lowest-power objective.';
+  return '';
+}
+let labSpreadsheetRows = blankSheet();
+function spreadsheetMean(values) {
+  if (
+    !Array.isArray(values) ||
+    !values.length ||
+    values.some(
+      (v) =>
+        v === '' ||
+        (typeof v === 'string' && !v.trim()) ||
+        v === null ||
+        !Number.isFinite(Number(v)) ||
+        Math.abs(Number(v)) > 1e9,
+    )
+  )
+    return null;
+  return values.reduce((n, v) => n + Number(v), 0) / values.length;
+}
+function labSpreadsheetHtml() {
+  return `<div class="computer-practical"><div class="computer-toolbar"><span aria-hidden="true">▤</span><b>ICT · Spreadsheet practice</b><span>Readings.csv</span></div><p>Enter repeated readings for each sample group. The mean uses the same reasoning as a spreadsheet AVERAGE formula. Example values are supplied; replace them with your own anonymous data.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Spreadsheet readings"><table class="practice-sheet"><caption>Sample-group readings · use the same measurement and units throughout</caption><thead><tr><th>Group</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Mean</th><th>Equivalent formula</th></tr></thead><tbody>${labSpreadsheetRows.map((r, i) => `<tr><th>${i + 1}</th>${r.map((v, j) => `<td><input type="number" step="any" data-sheet-row="${i}" data-sheet-col="${j}" aria-label="Group ${i + 1}, trial ${j + 1}" value="${esc(v)}"></td>`).join('')}<td id="sheet-mean-${i}">${spreadsheetMean(r) === null ? 'Check values' : spreadsheetMean(r).toFixed(3)}</td><td><code>=AVERAGE(B${i + 2}:D${i + 2})</code></td></tr>`).join('')}</tbody></table></div><div class="actions"><button class="secondary" id="sheet-add">Add sample group</button><button class="secondary" id="sheet-download">Download calculated CSV</button></div><p id="sheet-status" role="status">Check one mean manually: add the three readings and divide by three.</p><details><summary>Explain the result as a report</summary><p>State the purpose of the table, label the measured quantity and unit in your report, describe the pattern in group means and support it with values. Different groups are categories here, so a column chart is appropriate. A scatter plot is better when both axes are paired numerical measurements, such as voltage and current.</p></details></div>`;
+}
+function updateSpreadsheetResults() {
+  labSpreadsheetRows.forEach((r, i) => {
+    const el = document.querySelector('#sheet-mean-' + i);
+    if (el) el.textContent = spreadsheetMean(r) === null ? 'Check values' : spreadsheetMean(r).toFixed(3);
+  });
+}
+function spreadsheetCSV() {
+  const unit = labReports['spreadsheet-results']?.fields.unit?.trim();
+  const suffix = unit ? ' (' + unit.replaceAll('"', '""') + ')' : '';
+  if (labSpreadsheetRows.some((r) => spreadsheetMean(r) === null)) return null;
+  return [
+    'Sample group,' +
+      ['Trial 1', 'Trial 2', 'Trial 3', 'Mean']
+        .map((title) => (suffix ? '"' + title + suffix + '"' : title))
+        .join(','),
+    ...labSpreadsheetRows.map((r, i) => [i + 1, ...r.map(Number), spreadsheetMean(r)].join(',')),
+  ].join('\r\n');
+}
+function labPrinciple(p) {
+  const ideas = {
+    circuit:
+      'At constant temperature, I = V/R for an ohmic resistor. The model switch is closed. Keep resistance fixed while varying voltage.',
+    pendulum:
+      'For small swings, T = 2π√(L/g). Measure pivot to bob centre. Here g = 9.81 m/s² and damping is ignored.',
+    density:
+      'Density = mass / (final volume − initial volume). Assume complete immersion without bubbles or absorption. A floating sample would need a corrected sinker measurement.',
+    microscope:
+      'Multiply eyepiece by objective power. The stand is a reference only. Higher power enlarges the image but does not guarantee extra detail.',
+    osmosis:
+      'Water crosses a partially permeable membrane from higher to lower water potential overall. Percentage change = 100 × (final − initial) / initial.',
+    reflection: 'The normal meets the mirror at 90°. Compare rays on opposite sides of this line.',
+    refraction:
+      'From air, sin i = n sin r. Both angles use the normal. At normal incidence there is no change of direction.',
+    spring:
+      'Within the proportional range, F = kx. Extension x excludes the original length. Keep k fixed for each series.',
+    lever:
+      'Moment = force × perpendicular distance from pivot to line of action. The beam is held fixed to isolate one moment.',
+    chromatography:
+      'Dyes partition differently between paper and moving solvent. Rf = spot distance / front distance, measured from the same baseline. The purple dye is assigned a fixed ratio here.',
+    neutralization:
+      'Excess acid or alkali divided by total volume determines the ideal excess ion concentration in mol/L. At 25 °C use pH = −log₁₀[H⁺] or 14 + log₁₀[OH⁻]. At equivalence water gives pH 7 in this model.',
+    filtration:
+      'Pores let liquid through while retaining coarser insoluble particles. Progress marks a demonstration stage, not purity or flow rate.',
+    expansion:
+      'Warming increases molecular motion. A flexible boundary allows the enclosed gas to expand. The size change is illustrative.',
+    probability: 'Each equal sector covers 60°. Divide favourable outcomes by all equally likely outcomes.',
+    diffusion:
+      'Random motion exchanges dye both ways. Compare the amounts crossing in opposite directions when concentrations differ.',
+    spreadsheet:
+      'An arithmetic mean gives each reading equal weight. Use comparable units and investigate unusual readings before interpreting the chart.',
+  };
+  return ideas[p.mode] || labSchemas[p.id].prompt;
+}
 
-/* A step-by-step worktable for guided tasks. Completion records rehearsal steps,
-   never experimental observations or a claim that a physical simulation ran. */
-const originalLabBenchHtml=labBenchHtml;
-labBenchHtml=function(p){
- if(p.mode!=='guided')return originalLabBenchHtml(p);
- const step=Math.min(labGuideSteps[p.id]||0,p.procedure.length);
- const prompt=step<p.procedure.length?p.procedure[step]:'All rehearsal steps complete. Compare the expected pattern with real evidence in your report.';
- return `<div class="lab-workspace"><section class="panel bench-panel"><h3>${esc(p.title)} worktable</h3><p>Prepare the correct tools, then follow each instruction. This is a guided rehearsal; it does not generate real measurements.</p><p><b>Step ${Math.min(step+1,p.procedure.length)} of ${p.procedure.length}:</b> ${esc(prompt)}</p><div class="actions"><button class="primary" id="guided-next" ${step===p.procedure.length?'disabled':''}>${step===p.procedure.length?'Steps complete':'I completed this step'}</button><button class="secondary" id="guided-reset">Start again</button></div><details><summary>What result should I look for?</summary><p>${esc(p.expected)}</p><p>Record what actually happened in your report. An expected pattern is not an observation.</p></details>${labReferenceHtml(p)}</section>${equipmentPanel(p)}</div>`;
-};
-// Small, accessible motion cues complement the solid apparatus. They represent
-// ideal settings or entered examples, never observations from a real practical.
-const labBenchWithGuide=labBenchHtml;
-labBenchHtml=function(p){
- const html=labBenchWithGuide(p);
- const captions={circuit:'Charge-flow cue · ideal low-voltage circuit',filtration:'Filtration sequence · illustrative progress',osmosis:'Entered mass comparison · no tissue-response prediction'};
- if(!captions[p.mode])return html;
- const visual=p.mode==='circuit'?'<div class="lab-motion-circuit" aria-hidden="true"><span class="lab-cell">Cell</span><span class="lab-flow">●　●　●</span><span class="lab-resistor">Resistor</span></div>':p.mode==='filtration'?'<div class="lab-motion-filter" aria-hidden="true"><span class="lab-mixture">Mixture</span><span class="lab-funnel">▽</span><span class="lab-drop">●</span><span class="lab-flask">Filtrate</span></div>':'<div class="lab-motion-masses" aria-hidden="true"><span class="lab-before">Initial</span><span class="lab-after">Final</span></div>';
- return html.replace('<div id="model-reading"',`<figure class="lab-motion" data-motion="${p.mode}"><figcaption>${captions[p.mode]}</figcaption>${visual}<p class="notice" id="lab-motion-note">Animation is a teaching diagram. Use the controls to explore the model.</p></figure><div id="model-reading"`);
-};
-const originalUpdateModelReading=updateModelReading;
-updateModelReading=function(){
- originalUpdateModelReading();
- const host=document.querySelector('.lab-motion');if(!host)return;
- const a=Number(document.querySelector('#model-a')?.value||0),b=Number(document.querySelector('#model-b')?.value||0);
- const mode=host.dataset.motion,note=host.querySelector('#lab-motion-note');
- if(mode==='circuit'){host.style.setProperty('--flow-duration',a>0?`${Math.max(.6,4-a*.45)}s`:'0s');host.classList.toggle('motion-still',a===0);note.textContent=a===0?'At 0 V the ideal model shows no current.':`At ${a} V and ${b} Ω, dots indicate charge flow; speed is illustrative, not a measured electron speed.`;}
- if(mode==='filtration'){host.style.setProperty('--filter-progress',`${Math.max(0,Math.min(100,a))}%`);host.style.setProperty('--filter-opacity',a>0?'1':'0');note.textContent=`Illustrative sequence at ${a}% progress. The model does not measure filtration time or purity.`;}
- if(mode==='osmosis'){host.style.setProperty('--before-height',`${Math.max(10,a/8*100)}%`);host.style.setProperty('--after-height',`${Math.max(10,b/8*100)}%`);note.textContent=`Entered example masses: ${a.toFixed(1)} g before, ${b.toFixed(1)} g after. These values do not predict osmosis.`;}
-};
-document.addEventListener('click',e=>{
- const id=e.target.closest('button')?.id;if(id!=='guided-next'&&id!=='guided-reset')return;
- const p=selectedPractical();if(!p||p.mode!=='guided')return;
- labGuideSteps[p.id]=id==='guided-reset'?0:Math.min(p.procedure.length,(labGuideSteps[p.id]||0)+1);
- refreshVirtualLab();
+function labScope(p) {
+  return (
+    {
+      chromatography:
+        'Vary the solvent front for one illustrative sample. The purple spot has a fixed ratio. Comparing inks requires separate physical evidence.',
+      osmosis:
+        'Use example masses to practise signed percentage change. The limits allow extreme examples. Concentration and tissue response are not modelled.',
+      microscope:
+        'Calculate magnification only. The reference micrograph is fixed at 300×. Record only structures you can identify.',
+      diffusion:
+        'Each step exchanges 20% of each equal, well-mixed compartment simultaneously. Steps are not seconds.',
+      expansion: 'Set bath temperature and describe the illustration. No gas volume is measured.',
+      filtration:
+        'Progress is a stage of the demonstration. Record what you see without inferring purity or flow rate.',
+      neutralization:
+        'Simulation only. Ideal 1:1 strong acid and alkali at 25 °C, both 0.10 mol/L. Start with 25 mL acid. Colours are indicative.',
+      probability:
+        'Six equal sectors. Change the marked count to compare theoretical chances. No spins are sampled.',
+      spreadsheet: 'Use anonymous groups with a common unit. The starting sheet contains example data.',
+      guided:
+        'Guided practical — enter observations from supervised work. Compare like conditions and identify the evidence source.',
+    }[p.mode] || labPrinciple(p)
+  );
+}
+function labPage() {
+  const filtered = alignPracticalSelection(),
+    p = selectedPractical();
+  const picker = practicalPickerHtml(filtered);
+  if (!p) return picker;
+  const tabs = [
+    ['bench', 'Workbench'],
+    ['report', 'My report'],
+    ['check', 'Self-check'],
+  ];
+  return (
+    picker +
+    `<section class="lab-scenario" id="lab-investigation" tabindex="-1">
+ <p class="overline">${esc(p.subject)} · ${practicalModeLabel(p)}</p><h2>${esc(p.title)}</h2>
+ <p>${esc(p.aim)}</p><p class="lab-safety"><b>Safety</b> · ${esc(p.safety)}</p></section>
+ <div class="lab-tabs" role="group" aria-label="Practical views">
+ ${tabs.map(([id, title]) => `<button data-lab-tab="${id}" aria-controls="lab-content" aria-pressed="${labTab === id}">${title}</button>`).join('')}</div>
+ <div id="lab-content" tabindex="-1">${labTab === 'check' ? assessmentHtml(p) : labTab === 'report' ? labReportHtml(p) : labBenchHtml(p)}</div>`
+  );
+}
+function labBenchHtml(p) {
+  const setup = labView === 'setup',
+    v = p.variables;
+  return `<div class="bench-toolbar" role="group" aria-label="Workbench">
+ <button data-view-lab="setup" aria-pressed="${setup}">Setup</button>
+ <button data-view-lab="experiment" aria-pressed="${!setup}">Experiment</button></div>
+ <section class="panel bench-panel"><p class="lab-context">${esc(labScope(p))}</p>
+ ${
+   setup
+     ? `<div class="lab-workspace"><div>${referenceArt(p)}</div>
+ <div><h3>What you need</h3><ul>${p.equipment
+   .map((item) => {
+     const purpose = apparatusPurpose(item);
+     return `<li>${esc(item)}${purpose ? ' · ' + esc(purpose) : ''}</li>`;
+   })
+   .join('')}</ul></div></div>
+ <h3>${MODEL_CONTROLS[p.mode] ? 'Supervised investigation method' : 'Method'}</h3>${labMethod(p)}`
+     : experimentHtml(p)
+ }
+ </section>
+ <details class="panel lab-guide"><summary>Investigation guide</summary><p>${esc(labTopic(p))}</p><p>${esc(p.scenario)}</p>
+ <h3>Planning the full investigation</h3><p>Make a prediction or set a design goal before starting. The workspace covers only the task described above.</p>
+ <dl><dt>Change</dt><dd>${esc(v.independent)}</dd><dt>Observe or measure</dt><dd>${esc(v.dependent)}</dd><dt>Keep the same</dt><dd>${esc(v.controls.join(', '))}</dd></dl>
+ ${p.mode === 'spreadsheet' ? '' : `<p>For a sketch on paper, use a title, clean single lines, straight labels and units. ${p.mode === 'microscope' ? 'Draw only cells actually observed and state magnification.' : p.mode === 'density' ? 'Mark both menisci and show full immersion.' : 'Distinguish the reference from your own work.'}</p>`}
+ <p><a href="${esc(p.source)}" target="_blank" rel="noopener">NCDC subject syllabus</a> · ${esc(p.review)}</p></details>`;
+}
+function observationFields(p) {
+  const d = labDraft(p);
+  return `<div class="lab-inputs">${
+    p.mode === 'guided'
+      ? `<label>Evidence source<select id="lab-source">
+ ${['Collected in supervised work', 'Teacher-provided', 'Illustrative input'].map((t) => `<option ${t === d.source ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`
+      : ''
+  }
+ ${labSchemas[p.id].extras
+   .map(
+     (field, i) => `<label>${esc(field.replace(/^[+!#?]+/, ''))}${field.startsWith('?') ? ' (optional)' : ''}
+ <input data-observation="${i}" maxlength="240" ${/^[+!#]/.test(field) ? 'type="number" min="0" step="' + (field.includes('!') ? '1' : 'any') + '"' : ''} value="${esc(d.inputs[i] ?? '')}"></label>`,
+   )
+   .join('')}</div>`;
+}
+function experimentHtml(p) {
+  const d = labDraft(p),
+    sheet = p.mode === 'spreadsheet',
+    interactive = MODEL_CONTROLS[p.mode];
+  return `${
+    sheet
+      ? `<label>Measurement unit<input maxlength="24" data-lab-field="unit" value="${esc(d.fields.unit || '')}"></label>${labSpreadsheetHtml()}`
+      : interactive
+        ? `<div class="lab-simulator"><div><div id="flat-model"></div>
+ ${p.mode === 'pendulum' ? '<button id="lab-motion" aria-pressed="false">Start swing</button>' : ''}</div>
+ <div class="model-controls">${labControlHtml(p)}<div id="model-reading" class="model-reading" role="status"></div></div></div>`
+        : ''
+  }
+ ${observationFields(p)}
+ <div class="actions">${sheet ? '<button id="sheet-record" class="primary">Record worksheet</button>' : '<button id="lab-record" class="primary">Record evidence</button>'}
+ <button id="lab-reset" class="secondary">Reset experiment</button></div>
+ <p id="lab-status" role="status"></p>
+ ${sheet ? '' : evidenceTable(p, true)}
+ <label for="lab-note">Optional observation note</label><textarea data-lab-field="note" id="lab-note" rows="3" maxlength="4000">${esc(d.fields.note || '')}</textarea>`;
+}
+function checkContext(p) {
+  const d = labDraft(p),
+    rows = evidence(p),
+    index = rows[d.selected] ? d.selected : rows.length - 1,
+    row = rows[index];
+  if (!row) return {};
+  const key = JSON.stringify([index, row.source, row.values, row.extra, d.fields.unit]);
+  return { rows, index, row, state: (d.checks[key] ??= {}) };
+}
+function assessmentHtml(p) {
+  const { rows, index, row, state } = checkContext(p);
+  if (!row)
+    return '<section class="panel"><h2>Self-check</h2><p>Record evidence in Experiment first.</p><button data-view-lab="experiment">Go to Experiment</button></section>';
+  const s = labSchemas[p.id],
+    pair = labChecks[p.id],
+    numeric = Number.isFinite(labAnswer(p, row));
+  const order = p.title.length % 2 ? [1, 0] : [0, 1];
+  const prompt = s.prompt || s.question;
+  const context = row.values
+    .map((v, i) =>
+      i === s.output || (p.mode === 'circuit' && i === 3) || (p.mode === 'reflection' && i === 2)
+        ? ''
+        : labColumns(p)[i] + ' · ' + displayLabValue(p, v, i),
+    )
+    .filter(Boolean)
+    .join(' / ');
+  return `<section class="panel lab-assessment"><h2>Self-check</h2>
+ ${rows.length > 1 ? `<label>Recorded trial<select id="lab-trial">${rows.map((r, i) => `<option value="${i}" ${i === index ? 'selected' : ''}>Trial ${i + 1}</option>`).join('')}</select></label>` : ''}
+ <p>${esc(row.source)} · ${esc(context)}</p>
+ ${numeric ? `<label>${esc(s.question)} · ${s.dp ? s.dp + ' decimal places' : 'whole number'}<input data-check="number" value="${esc(state.number || '')}" maxlength="60"></label>` : ''}
+ ${p.mode === 'circuit' ? `<label>Gradient of I against V at this resistance (A/V, 3 decimal places)<input data-check="gradient" value="${esc(state.gradient || '')}"></label>` : ''}
+ ${s.prompt || !numeric ? `<label>${esc(prompt)}<textarea data-check="reason" maxlength="1200">${esc(state.reason || '')}</textarea></label>` : ''}
+ <fieldset><legend>Which statement is supported?</legend>${order.map((i) => `<label><input type="radio" name="concept" data-check="concept" value="${i}" ${state.concept === String(i) ? 'checked' : ''}> ${esc(pair[i])}</label>`).join('')}</fieldset>
+ <button class="primary" id="lab-evaluate">Check my reasoning</button><div role="status" id="lab-feedback">${state.attempt ? feedbackHtml(p, row, state) : ''}</div></section>`;
+}
+function manualReview(p, row, comparison) {
+  if (p.mode !== 'guided') return '';
+  const v = row.values;
+  if (['starch-test', 'reducing-sugar'].includes(p.id)) {
+    const others = comparison.map((r) => r.values[0] + ' (“' + r.values[1] + '”)');
+    const prompt = others.length
+      ? 'Compare with ' + others.join(', ') + '. Which is the control?'
+      : 'Record controls before drawing a conclusion.';
+    return 'Does “' + v[1] + '” for ' + v[0] + ' justify “' + v[2] + '”? ' + prompt;
+  }
+  if (p.id === 'amylase-starch')
+    return (
+      'At ' +
+      v[0] +
+      ' min, compare “' +
+      v[1] +
+      '” with the control “' +
+      v[2] +
+      '”. ' +
+      (v[1] === v[2]
+        ? 'These entries match. Is there evidence for a difference?'
+        : 'Could the two observations support your interpretation?')
+    );
+  if (p.id === 'map-scale')
+    return (
+      'Compare with the entered ground distance of ' +
+      v[1] +
+      ' m. Check the segment and units before explaining any difference.'
+    );
+  return labSchemas[p.id].prompt + ' Use your record for ' + v[0] + ' and identify a possible limitation.';
+}
+function feedbackHtml(p, row, state) {
+  const s = labSchemas[p.id],
+    answer = labAnswer(p, row);
+  const result =
+    answer === null
+      ? ''
+      : `<p>${checkNumber(p, row, state.number) ? 'Matches' : 'Recheck'} · ${esc(s.question)} = ${answer.toFixed(s.dp)} (±${s.dp ? Number((0.5 * 10 ** -s.dp).toPrecision(1)) : 0} for rounding).</p>`;
+  const gradient = 1 / row.values[1];
+  const [first] = row.values;
+  const comparison = evidence(p).filter((r) => r !== row && r.source === row.source);
+  const interpretation =
+    {
+      filtration: () =>
+        first === 0
+          ? 'At the starting stage there is no collected filtrate.'
+          : 'At ' +
+            first +
+            '% compare the material remaining on the paper with your description of the liquid below.',
+      expansion: () =>
+        first === 20
+          ? 'Use this starting condition as the reference.'
+          : 'Compare your description at ' + first + ' °C with the starting condition at 20 °C.',
+      osmosis: () =>
+        answer < 0
+          ? 'The final mass is lower. Report a loss.'
+          : answer === 0
+            ? 'The two masses agree.'
+            : 'The final mass is higher. Report a gain.',
+      pendulum: () =>
+        comparison.some((r) => r.values[0] !== first)
+          ? 'Compare ' +
+            answer.toFixed(3) +
+            ' s at ' +
+            first +
+            ' m with ' +
+            comparison
+              .filter((r) => r.values[0] !== first)
+              .map((r) => r.values[3].toFixed(3) + ' s at ' + r.values[0] + ' m')
+              .join(', ') +
+            '. Which length gives the longer period?'
+          : 'Compare this period with a second length, keeping the swing angle small.',
+      neutralization: () =>
+        first === 25
+          ? 'This is the equivalence point.'
+          : first < 25
+            ? 'Acid remains in excess.'
+            : 'Alkali remains in excess.',
+      microscope: () => 'A lens setting is not evidence of any specific cell structure.',
+      guided: () => manualReview(p, row, comparison),
+    }[p.mode]?.() || '';
+  return `${result}${p.mode === 'circuit' ? `<p>${Math.abs(Number(state.gradient) - gradient) <= 0.0005000001 ? 'Matches' : 'Recheck'} · 1/${row.values[1]} = ${gradient.toFixed(3)} A/V.</p>` : ''}
+ <p>${esc(s.formula || '')} ${p.mode === 'guided' ? '' : esc(labPrinciple(p))}</p><p>${esc(interpretation)}</p>
+ <p>${state.concept === '0' ? 'Supported' : 'Reconsider the statement'} · ${esc(labChecks[p.id][0])}</p>
+ ${state.reason ? '<p>Discuss your reasoning with a teacher. Your observation is not graded. Explain any differences, including unusual controls.</p>' : ''}
+ <details open><summary>Compare with the full investigation</summary><p>${esc(p.hypothesis)}</p><p>${esc(p.expected)}</p><p>${esc(p.conclusion)}</p></details>`;
+}
+
+function resetExperiment(p) {
+  const d = labDraft(p);
+  delete labSettings[p.id];
+  Object.assign(d, {
+    rows: [],
+    inputs: [],
+    checks: {},
+    source: '',
+    selected: null,
+    plotted: false,
+    trend: false,
+  });
+  delete d.fields.note;
+  if (p.mode === 'spreadsheet') {
+    labSpreadsheetRows = blankSheet();
+    d.sheetRecorded = false;
+    delete d.fields.unit;
+  }
+}
+function clearLabMemory() {
+  labReports = {};
+  labSettings = {};
+  labSpreadsheetRows = blankSheet();
+  labQuery = labSubject = labYear = '';
+  labTab = 'bench';
+  labView = 'setup';
+  labExpanded = false;
+  chosenPractical = PRACTICALS[0].id;
+}
+function updateModelReading(p) {
+  const values = MODEL_CONTROLS[p.mode].map((_, i) => {
+    const raw = document.querySelector(i ? '#model-b' : '#model-a').value;
+    return raw.trim() ? Number(raw) : NaN;
+  });
+  const target = document.querySelector('#model-reading');
+  if (!validSettings(p.mode, values)) {
+    target.textContent = 'Check controls.';
+    return false;
+  }
+  labSettings[p.id] = values;
+  values.forEach((v, i) => {
+    const el = document.querySelector('#model-value-' + i);
+    if (el) el.textContent = v;
+  });
+  const r = currentReading(p);
+  target.innerHTML = `<strong>${r.value.toFixed(labSchemas[p.id].dp)} ${esc(r.unit)}</strong><p>${esc(r.detail)}</p>`;
+  const art = document.querySelector('#flat-model');
+  art.innerHTML = liveArt(p, values);
+  return true;
+}
+function mountVirtualLab() {
+  const p = selectedPractical();
+  if (!document.querySelector('#lab-root') || !p || !document.querySelector('#model-reading')) return;
+  settingsFor(p).forEach((v, i) => (document.querySelector(i ? '#model-b' : '#model-a').value = v));
+  updateModelReading(p);
+}
+function refreshVirtualLab(selector) {
+  const root = document.querySelector('#lab-root');
+  if (!root) return;
+  if (typeof stopInlineVoice === 'function') stopInlineVoice();
+  root.innerHTML = labPage();
+  mountVirtualLab();
+  if (typeof mountInlineVoice === 'function') mountInlineVoice();
+  if (selector) {
+    const target = root.querySelector(selector);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  }
+}
+function selectLab(id) {
+  if (id !== undefined) chosenPractical = id;
+  alignPracticalSelection();
+  labTab = 'bench';
+  labView = 'setup';
+  labExpanded = false;
+  history.replaceState(history.state, '', '#lab' + (chosenPractical ? '?activity=' + chosenPractical : ''));
+}
+function handleLabInput(e) {
+  const t = e.target;
+  if (!t.closest?.('#lab-root')) return;
+  if (['lab-search', 'lab-year', 'lab-subject'].includes(t.id)) {
+    if (t.id === 'lab-search') labQuery = t.value;
+    if (t.id === 'lab-year') labYear = t.value;
+    if (t.id === 'lab-subject') labSubject = t.value;
+    const pos = t.selectionStart;
+    selectLab();
+    refreshVirtualLab('#' + t.id);
+    if (pos != null) document.querySelector('#lab-search').setSelectionRange(pos, pos);
+    return;
+  }
+  const p = selectedPractical();
+  if (!p) return;
+  const d = labDraft(p),
+    data = t.dataset;
+  if (t.id === 'model-a' || t.id === 'model-b') updateModelReading(p);
+  if (data.labField) d.fields[data.labField] = t.value;
+  if (data.labField === 'unit') d.sheetRecorded = false;
+  if (data.observation !== undefined) d.inputs[data.observation] = t.value;
+  if (t.id === 'lab-source') d.source = t.value;
+  if (data.sheetRow !== undefined) {
+    labSpreadsheetRows[data.sheetRow][data.sheetCol] = t.value;
+    d.selected = null;
+    d.plotted = false;
+    d.sheetRecorded = false;
+    updateSpreadsheetResults();
+  }
+  if (t.id === 'lab-trial') {
+    d.selected = Number(t.value);
+    refreshVirtualLab('#lab-trial');
+  }
+  if (data.check) {
+    const { state } = checkContext(p);
+    state[data.check] = t.value;
+    state.attempt = false;
+    document.querySelector('#lab-feedback').textContent = '';
+  }
+}
+document.addEventListener('input', handleLabInput);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('#lab-root button');
+  if (!b) return;
+  const { investigation, labTab: tab, viewLab, removeRow } = b.dataset;
+  if (b.id === 'lab-clear-search') {
+    labYear = labQuery = labSubject = '';
+    selectLab();
+    return refreshVirtualLab('#lab-search');
+  }
+  if (b.id === 'lab-browse-all') {
+    labExpanded = !labExpanded;
+    return refreshVirtualLab('#lab-browse-all');
+  }
+  if (investigation) {
+    selectLab(investigation);
+    return refreshVirtualLab('#lab-investigation');
+  }
+  const p = selectedPractical();
+  if (!p) return;
+  const d = labDraft(p);
+  if (tab || viewLab) {
+    labTab = tab || 'bench';
+    if (viewLab) labView = viewLab;
+    return refreshVirtualLab(tab ? '[data-lab-tab="' + tab + '"]' : '[data-view-lab="' + viewLab + '"]');
+  }
+  if (removeRow !== undefined) {
+    d.rows.splice(Number(removeRow), 1);
+    d.selected = null;
+    d.plotted = false;
+    return refreshVirtualLab('#lab-record');
+  }
+  switch (b.id) {
+    case 'lab-motion': {
+      const art = document.querySelector('#flat-model');
+      const playing = art.classList.toggle('running');
+      b.textContent = playing ? 'Pause swing' : 'Resume swing';
+      b.setAttribute('aria-pressed', String(playing));
+      break;
+    }
+    case 'lab-record':
+      try {
+        if (d.rows.length >= 30)
+          throw Error('Limit of 30 records. Download your report before starting over.');
+        const extra = typedValues(p, d.inputs);
+        if (p.mode === 'guided')
+          d.rows.push({ values: Object.freeze(extra), source: d.source || 'Collected in supervised work' });
+        else {
+          if (!updateModelReading(p)) return;
+          d.rows.push(trialFrom(p, settingsFor(p), extra));
+        }
+        d.inputs = [];
+        d.selected = null;
+        d.plotted = false;
+        refreshVirtualLab('#lab-record');
+        document.querySelector('#lab-status').textContent = 'Recorded trial ' + d.rows.length + '.';
+      } catch (error) {
+        document.querySelector('#lab-status').textContent = error.message;
+      }
+      break;
+    case 'lab-reset':
+      if (
+        confirm(
+          'Reset current readings, controls, note and checks? Your saved draft will stay on this device.',
+        )
+      ) {
+        resetExperiment(p);
+        refreshVirtualLab('#lab-reset');
+      }
+      break;
+    case 'sheet-add':
+      if (labSpreadsheetRows.length >= 12)
+        return toast('Export these twelve groups to continue in a full spreadsheet.');
+      d.sheetRecorded = false;
+      labSpreadsheetRows.push(['', '', '']);
+      refreshVirtualLab('#sheet-add');
+      break;
+    case 'sheet-record':
+      if (!spreadsheetCSV()) return toast('Complete each reading before recording.');
+      if (!d.fields.unit?.trim()) return toast('Enter a unit, or use “unitless” for counts.');
+      d.sheetRecorded = true;
+      document.querySelector('#lab-status').textContent = 'Worksheet recorded. Record again after editing.';
+      break;
+    case 'sheet-download': {
+      const csv = spreadsheetCSV();
+      if (csv === null) return toast('Complete each trial with a valid numeric value before exporting.');
+      downloadText('guardian-spreadsheet-results.csv', csv);
+      break;
+    }
+    case 'lab-plot':
+      d.plotted = !d.plotted;
+      refreshVirtualLab('#lab-plot');
+      break;
+    case 'lab-connect':
+      d.trend = !d.trend;
+      refreshVirtualLab('#lab-connect');
+      break;
+    case 'lab-save-report':
+      storeReport(p);
+      break;
+    case 'lab-clear-report':
+      if (confirm('Clear this activity’s draft, earlier copy and readings from this device?'))
+        storeReport(p, true);
+      break;
+    case 'lab-download-report':
+      downloadText('guardian-' + p.id + '.txt', reportText(p));
+      break;
+    case 'lab-evaluate': {
+      const { state, row } = checkContext(p),
+        target = document.querySelector('#lab-feedback');
+      const invalid =
+        state.concept === undefined ||
+        (labAnswer(p, row) !== null && checkNumber(p, row, state.number) === null) ||
+        (p.mode === 'circuit' && (!state.gradient?.trim() || !Number.isFinite(Number(state.gradient)))) ||
+        ((labSchemas[p.id].prompt || labAnswer(p, row) === null) && !state.reason?.trim());
+      if (invalid) {
+        target.textContent = 'Complete each prompt and choose a statement first.';
+        return;
+      }
+      state.attempt = true;
+      target.innerHTML = feedbackHtml(p, row, state);
+      break;
+    }
+  }
 });
+restoreEvidence();

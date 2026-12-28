@@ -1,7 +1,9 @@
+import {protectedFiles} from './lab-files.mjs';
+import './catalogue-summary.mjs';
 import fs from 'node:fs';import path from 'node:path';
-const html=fs.readFileSync('dist/index.html','utf8');const files=new Set(['./','./index.html','./manifest.webmanifest','./icon.svg']);for(const [,f]of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"#]*)?)"/g))files.add('./'+f);for(const dir of ['assets','fonts'])for(const name of fs.readdirSync('dist/'+dir))if(/\.(png|jpg|jpeg|jfif|ttf)$/.test(name))files.add('./'+dir+'/'+name);const premium=['voice.js','practical-catalog.js','lab3d.js','lab-workbench.js','vendor/three.min.js'];for(const f of premium)files.delete('./'+f);for(const f of files)if(f!=='./'&&!fs.existsSync('dist/'+f.slice(2).split('?')[0]))throw Error('Offline asset missing: '+f);
+const html=fs.readFileSync('dist/index.html','utf8');const files=new Set(['./','./index.html','./manifest.webmanifest','./icon.svg']);for(const [,f]of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css)(?:\?[^"#]*)?)"/g))files.add('./'+f);for(const asset of ['fonts/jakarta.woff2','assets/guardian-student.webp','assets/app-icon-192.png','assets/app-icon-512.png'])files.add('./'+asset);const premium=protectedFiles;for(const f of premium)files.delete('./'+f);for(const f of files)if(f!=='./'&&!fs.existsSync('dist/'+f.slice(2).split('?')[0]))throw Error('Offline asset missing: '+f);
 const sw=`'use strict';
-const CACHE='archievers-guardian-v23';
+const CACHE='archievers-guardian-v28';
 const FILES=${JSON.stringify([...files])};
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('archievers-guardian-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

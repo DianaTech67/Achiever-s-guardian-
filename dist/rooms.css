@@ -1,0 +1,123 @@
+/* Private rooms inherit the shared form, panel, colour and navigation styles. */
+#meeting-workspace .two-col {
+  align-items: start;
+}
+.room-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px;
+  border: 0;
+}
+.room-modes label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  flex: 1 1 145px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.room-modes label:has(:checked) {
+  background: var(--lavender);
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+#meeting-error:not(:empty) {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--lavender);
+  color: var(--ink);
+}
+#meeting-error:empty {
+  margin: 0;
+}
+.active-room .section-head {
+  margin-top: 0;
+}
+.active-room h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  margin: 0;
+}
+.active-room h2 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+.shared-countdown {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--surface2), var(--lavender));
+  padding: 24px;
+  color: var(--muted);
+}
+#room-remaining {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(40px, 7vw, 78px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+#room-progress {
+  width: min(100%, 460px);
+  height: 10px;
+}
+.room-invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0 10px;
+}
+#room-code {
+  flex: 1 1 330px;
+  max-width: 365px;
+  margin: 0;
+  font: 14px monospace;
+}
+#meeting-people .chip {
+  padding: 5px 14px;
+}
+#meeting-people button {
+  padding: 0 5px;
+  font-size: 13px;
+}
+#meeting-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+#meeting-message label {
+  flex-basis: 100%;
+}
+#meeting-text {
+  flex: 1 1 260px;
+  margin: 0;
+}
+#meeting-messages .meeting-message .actions {
+  gap: 0;
+}
+#meeting-messages .meeting-message button {
+  padding: 0 12px;
+}
+#meeting-messages .meeting-message p {
+  white-space: pre-wrap;
+}
+@media (max-width: 760px) {
+  #meeting-workspace .two-col {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #meeting-people .chip {
+    flex-wrap: wrap;
+  }
+  #room-code {
+    font-size: clamp(11px, 3vw, 14px);
+    padding: 8px;
+  }
+}

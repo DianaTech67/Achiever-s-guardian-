@@ -1,4 +1,60 @@
 'use strict';
-function designedLibrary(param){activeFilter=param==='saved'?'saved':SUBJECTS.some(s=>s.id===param)?param:'';return `${pageHero('library')}<section class="subject-switches" aria-label="Choose a subject">${SUBJECTS.map(s=>`<button type="button" class="subject-switch ${activeFilter===s.id?'active':''}" data-filter="${s.id}" aria-pressed="${activeFilter===s.id}"><span class="switch-photo" aria-hidden="true"></span><span class="switch-content">${icon(s)}<strong>${s.name}</strong><small>${LESSONS.filter(l=>l.subject===s.id).length} starter ${s.id==='math'?'activities':'activity'}</small></span></button>`).join('')}</section><div class="page-layout"><section class="workspace-column"><div class="panel library-search-panel"><div class="section-head"><h2>Your next topic is here.</h2><div class="tag-list"><button class="chip ${activeFilter===''?'active':''}" data-filter="" aria-pressed="${activeFilter===''}">All</button><button class="chip ${activeFilter==='saved'?'active':''}" data-filter="saved" aria-pressed="${activeFilter==='saved'}">Saved (${state.saved.length})</button></div></div><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="library-search" aria-label="Search lesson library" value="${esc(searchTerm)}" placeholder="Try a topic, subject or keyword"></div><p class="notice">Starter activities include lower-secondary foundations useful for S4 revision. Full course coverage is still being developed.</p></div><div id="lesson-results" class="lesson-list">${filteredRows()}</div></section><aside class="page-rail">${photoStory('library','A place for every subject.','Keep your notes close and your next step simple.')}<section class="panel rail-note"><span class="rail-symbol" aria-hidden="true">▤</span><h3>Looking for an elective?</h3><p>The official resource shelf covers the wider subject menu.</p><a class="secondary" href="#resources">Explore resources</a></section><section class="panel mini-guide"><h3>Make the idea stick.</h3><p>Read the situation, connect it to your notes, then explain the evidence in your own words.</p></section></aside></div>`;}
-function designedGuidance(){return `${pageHero('ask')}<div class="page-layout ask-layout"><section class="workspace-column"><section class="panel ask-workbench"><div class="workbench-heading"><span class="workbench-icon" aria-hidden="true">✧</span><div><h2>What are we figuring out?</h2><p>A topic, a situation, or one part that just won’t click.</p></div></div><form id="ask-form"><div class="field"><label for="question">Your situation or topic</label><textarea id="question" name="question" maxlength="1500" rows="6" required placeholder="Our potato strips gained mass in water and lost mass in salt solution. Help me explain the evidence."></textarea></div><div class="field"><label for="help-mode">Choose your next step</label><select id="help-mode" name="mode"><option value="simple">Guide my reasoning</option><option value="example">Compare with a model response</option><option value="practice">Apply it to a new situation</option></select></div><button class="primary" type="submit">Find learning guidance</button></form><div class="suggestion-shelf"><span class="notice">Need a starting point?</span><div class="tag-list"><button class="chip" data-question="Our potato strips changed mass in water and salt solution. Help me explain osmosis.">Potato-strip investigation</button><button class="chip" data-question="Our club has readings of voltage and current for a resistor. Help me write a practical report.">A practical report</button><button class="chip" data-question="We need to budget for books. Help me use a linear equation to justify a purchase.">A maths recommendation</button></div></div><p class="notice">This starter edition finds related included activities. It does not analyse any new scenario or mark essays using live AI. Compare the situation and data before using a model.</p></section><section id="ask-result" aria-live="polite"></section></section><aside class="page-rail">${photoStory('ask','You can take your time.','A good explanation starts with noticing what the situation tells you.')}<section class="panel reasoning-trail"><h3>From stuck to understood.</h3><div><span aria-hidden="true">◎</span><p><strong>Notice the details</strong>Read the situation and support information.</p></div><div><span aria-hidden="true">◇</span><p><strong>Connect the ideas</strong>Use the topic to explain the evidence.</p></div><div><span aria-hidden="true">▧</span><p><strong>Make your case</strong>Write a connected, justified response.</p></div></section></aside></div>`;}
-function designedPlan(){const completed=state.plan.filter(x=>x.done).length;return `${pageHero('plan')}<div class="page-layout plan-layout"><section class="workspace-column"><section class="panel planner-builder"><div class="workbench-heading"><span class="workbench-icon" aria-hidden="true">▦</span><div><h2>Let’s make room for your goals.</h2><p>A useful plan starts with the time you really have.</p></div></div><form id="plan-form"><fieldset class="subject-picks"><legend>Which subjects need your attention?</legend><div class="tag-list">${SUBJECTS.map(s=>`<label class="chip"><input type="checkbox" name="subjects" value="${s.id}" ${state.selected.includes(s.id)?'checked':''}><span>${s.name}</span></label>`).join('')}</div></fieldset><div class="field-row"><div class="field"><label for="minutes">Minutes available each day</label><select id="minutes" name="minutes">${[15,30,45,60].map(n=>`<option value="${n}" ${Number(state.minutes)===n?'selected':''}>${n} minutes</option>`).join('')}</select></div><div class="field"><label for="days">Plan length</label><select id="days" name="days">${[3,5,7].map(n=>`<option value="${n}" ${Number(state.days)===n?'selected':''}>${n} days</option>`).join('')}</select></div></div><button class="primary" type="submit">${state.plan.length?'Replace my plan':'Build my plan'}</button><p class="notice">Replacing a plan resets its checklist. Your plan stays on this browser.</p></form></section><section class="panel session-board"><div class="section-head"><h2>Your study dates.</h2><span class="pill">${completed} / ${state.plan.length} done</span></div>${state.plan.length?`<div class="progress-line"><span style="width:${100*completed/state.plan.length}%"></span></div><div class="session-list">${state.plan.map((p,i)=>{const l=lesson(p.lesson)||academicTopic(p.lesson);if(!l)return '';return `<article class="session-card ${p.done?'session-done':''}"><div class="session-day"><span>DAY</span><b>${i+1}</b></div><div class="session-content"><span class="notice">${subject(l.subject).name} · ${p.minutes} minutes</span><a href="#${lesson(l.id)?'lesson':'topic'}/${l.id}">${l.title}</a><p>${p.instructions}</p></div><input aria-label="Mark day ${i+1} complete" type="checkbox" data-plan-index="${i}" ${p.done?'checked':''}></article>`;}).join('')}</div>`:'<div class="plan-empty"><span aria-hidden="true">▦</span><h3>A fresh page for your routine.</h3><p>Pick your subjects above and build your first plan.</p></div>'}</section></section><aside class="page-rail">${photoStory('plan','Show up for the next small step.','You don’t need to finish everything today to make progress.')}<section class="panel plan-progress"><span class="overline">YOUR ACTUAL PROGRESS</span><div class="progress-number">${completed}<small> / ${state.plan.length}</small></div><p>sessions checked off</p><div class="progress-line"><span style="width:${state.plan.length?100*completed/state.plan.length:0}%"></span></div></section><section class="panel mini-guide"><h3>Read. Recall. Apply.</h3><p>Close your notes and explain an idea from memory. Then use it in a scenario and check your reasoning.</p></section></aside></div>`;}
+
+// Keep the starter catalogue and guidance callable for legacy views.
+// The main Learn routes also expose the wider curriculum.
+function designedLibrary(param) {
+  activeFilter = param === 'saved' || SUBJECTS.some(s => s.id === param) ? param : '';
+  return `${pageHero('library')}<section class="panel">
+    <div class="tag-list" aria-label="Choose a subject">${SUBJECTS.map(s =>
+      `<button type="button" class="chip" data-filter="${s.id}" aria-pressed="${activeFilter === s.id}">${icon(s)} ${esc(s.name)}</button>`
+    ).join('')}</div>
+    <div class="field"><label for="library-search">Search starter activities</label>
+    <input id="library-search" value="${esc(searchTerm)}" placeholder="Topic, subject or keyword"></div>
+    <div class="actions"><button class="chip" data-filter="" aria-pressed="${!activeFilter}">All</button>
+    <button class="chip" data-filter="saved" aria-pressed="${activeFilter === 'saved'}">Saved (${state.saved.length})</button>
+    <a href="#resources">Source materials</a></div></section>
+    <div id="lesson-results" class="lesson-list">${filteredRows()}</div>`;
+}
+
+function designedGuidance() {
+  return `${pageHero('ask')}<section class="panel">
+    <form id="ask-form">
+      <div class="field"><label for="question">Your question or topic</label>
+      <textarea id="question" name="question" maxlength="1500" rows="5" required></textarea></div>
+      <div class="field"><label for="help-mode">Choose your next step</label>
+      <select id="help-mode" name="mode"><option value="simple">Guide my reasoning</option>
+      <option value="example">Compare with a model response</option>
+      <option value="practice">Apply it to a new situation</option></select></div>
+      <button class="primary" type="submit">Ask Guardian</button>
+    </form>
+    <p class="notice">Try an included activity</p><div class="tag-list">
+    <button class="chip" data-question="Our potato strips changed mass in water and salt solution. Help me explain osmosis.">Potato strips</button>
+    <button class="chip" data-question="Our club has readings of voltage and current for a resistor. Help me write a practical report.">Practical report</button>
+    <button class="chip" data-question="We need to budget for books. Help me use a linear equation to justify a purchase.">Linear equations</button></div>
+    </section><section id="ask-result" aria-live="polite"></section>`;
+}
+
+function taskCounts(){
+  const total=state.plan.length,done=state.plan.filter(t=>t.done).length;
+  return {total,done,remaining:total-done,percent:total?100*done/total:0};
+}
+function taskRow(task,index){
+  const item=task.lesson&&(lesson(task.lesson)||academicTopic(task.lesson));
+  const title=item?.title||task.title||task.instructions||task.lesson||'Task';
+  const path=item&&(lesson(item.id)?'lesson':'topic');
+  return `<li class="task-row">
+    <input type="checkbox" aria-label="Complete ${esc(title)}" data-plan-index="${index}" ${task.done?'checked':''}>
+    <div>${item?`<a href="#${path}/${esc(item.id)}">${esc(title)}</a>`:esc(title)}
+    ${task.instructions&&task.instructions!==title?`<small>${esc(task.instructions)}</small>`:''}</div>
+    <button class="small-button" data-delete-task="${index}" aria-label="Delete ${esc(title)}">Delete</button></li>`;
+}
+function designedPlan(){
+  const c=taskCounts(),topic=typeof selectedStudyTopic==='function'&&selectedStudyTopic();
+  return `<div class="section-head"><h2>My Tasks</h2>
+    <span data-task-count>${c.done} / ${c.total} done · ${c.remaining} left</span></div>
+    <progress max="100" value="${c.percent}" aria-label="Completed tasks"></progress>
+    ${topic?`<button class="secondary" id="add-study-topic">Add ${esc(topic.title)}</button>`:''}
+    <form id="new-task" class="actions"><input aria-label="Task" id="task-title" name="title" required maxlength="180" placeholder="What will you study?"><button class="primary">Add task</button></form>
+    <ul class="task-list">${state.plan.map(taskRow).join('')}</ul>
+    <small role="status">${typeof storageOK!=='undefined'&&!storageOK?'Storage unavailable. Changes last for this visit.':'Tasks stay in this browser.'}</small>`;
+}

@@ -15,6 +15,13 @@
       "when": 1797292800001,
       "tag": "0001_premium_trial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797292800002,
+      "tag": "0002_room_mode",
+      "breakpoints": true
     }
   ]
 }

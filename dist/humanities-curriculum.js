@@ -3683,10 +3683,10 @@ const HUMANITIES_CURRICULUM = [
       "A plan is useful when it guides decisions and can be updated using evidence; attractive presentation alone does not establish viability."
     ],
     "question": "Explain a justified response to the situation using this topic.",
-    "prompt": "A learner proposes two app subscriptions at US$5 each per month and forecasts 20 laboratory subscribers and 10 dictation subscribers. Explain the gross revenue and its limits.",
+    "prompt": "A learner plans to sell 20 exercise books at UGX 3,000 each and 10 pens at UGX 1,500 each in one week. Calculate the projected gross revenue and explain its limits.",
     "response": [
-      "Under those assumptions, monthly laboratory revenue is 20 × US$5 = US$100 and dictation revenue is 10 × US$5 = US$50, giving projected gross revenue of US$150. This counts subscriptions: a learner purchasing both features contributes to both categories.",
-      "The figure is not profit and does not prove that those customers will pay or remain subscribed. The plan must allow for hosting, AI usage, payment charges, maintenance and other relevant costs, and should test lower subscriber numbers before relying on the forecast."
+      "Exercise books would bring in 20 × UGX 3,000 = UGX 60,000. Pens would bring in 10 × UGX 1,500 = UGX 15,000. Together the projected weekly gross revenue is UGX 75,000.",
+      "The forecast assumes that every item sells at the planned price. If five books remain unsold, revenue falls by UGX 15,000 to UGX 60,000. To estimate profit, deduct the cost of the goods sold and expenses such as transport. A sale on credit may bring in cash later."
     ],
     "coverage": "notes",
     "optional": false,

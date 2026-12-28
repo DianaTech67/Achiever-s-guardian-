@@ -17,13 +17,13 @@ assert.equal(ctx.solve('What is photosynthesis?'),null);
 assert(ctx.solve('.5x - 1 = 2').steps[2].includes('x = 6'));
 const html=fs.readFileSync('dist/index.html','utf8');for(const asset of ['app.js','lessons.js','scenarios.js','scenario-ui.js','style.css','manifest.webmanifest','icon.svg'])assert(html.includes(asset)&&fs.existsSync('dist/'+asset));
 assert(html.indexOf('scenarios.js')<html.indexOf('scenario-ui.js')&&html.indexOf('scenario-ui.js')<html.indexOf('app.js'),'Dependency load order');
-assert(!app.includes("form.id==='quiz'"));assert(app.includes('const route=rawRoute||'));
+assert(!app.includes("form.id==='quiz'"));assert(app.includes("rawRoute||'home'"));
 const ui=fs.readFileSync('dist/scenario-ui.js','utf8');ctx.document={addEventListener(){}};vm.runInNewContext(ui,ctx);
 vm.runInNewContext(`this.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));this.state={saved:[],read:[],drafts:{linear:'<script>unsafe</script>'}};this.storageOK=true;this.subject=id=>SUBJECTS.find(s=>s.id===id);this.lesson=id=>LESSONS.find(l=>l.id===id);this.osmosisDiagram=()=>'<svg></svg>';this.missing=()=>'';`,ctx);
 for(const l of LESSONS){const rendered=ctx.renderScenario(l.id);assert(rendered.includes('Write your response.'));assert(rendered.includes('model extended response'));assert(!rendered.includes('type="radio"'));}
 assert(ctx.renderScenario('linear').includes('&lt;script&gt;unsafe&lt;/script&gt;'),'Saved response is escaped');
 assert(ctx.scenarios.osmosis.model.join(' ').includes('−10%'));assert.equal((4.4-4)/4*100,10.000000000000009);assert.equal(4*3000+2000,14000);assert.equal(2*(3+4),14);assert.equal(9*50000/100000,4.5);
-const sw=fs.readFileSync('dist/sw.js','utf8');const offlineFiles=JSON.parse(sw.match(/const FILES=(\[[\s\S]*?\]);/)[1]);assert(offlineFiles.includes('./scenarios.js')&&offlineFiles.includes('./scenario-ui.js'));assert(sw.includes('archievers-guardian-v22')&&app.includes('archievers-guardian-v22'));
+const sw=fs.readFileSync('dist/sw.js','utf8');const offlineFiles=JSON.parse(sw.match(/const FILES=(\[[\s\S]*?\]);/)[1]);assert(offlineFiles.includes('./scenarios.js')&&offlineFiles.includes('./scenario-ui.js'));assert(sw.includes('archievers-guardian-v28')&&app.includes('archievers-guardian-v28'));
 assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).name,'Achievers Guardian');
 const hosting=JSON.parse(fs.readFileSync('.openai/hosting.json','utf8'));assert.equal(hosting.d1,'DB');assert(!hosting.static,'Shared services use a Worker, not static-only hosting');
 for(const r of [5,10,20])for(const v of [.5,3,6])assert(Math.abs((v/(v/r))-r)<1e-10);
@@ -33,4 +33,4 @@ console.log('Static payload:',fs.readdirSync('dist',{recursive:true,withFileType
 
 
 
-for(const p of ["assets/pink-study.jfif","assets/lilac-desk.jfif","assets/study-mood.jfif","fonts/nunito-regular.ttf","fonts/nunito-bold.ttf","fonts/caveat-bold.ttf"]){assert(fs.existsSync("dist/"+p));assert(sw.includes(p),"Offline asset "+p);}
+for(const p of ["assets/guardian-student.webp","fonts/jakarta.woff2","assets/app-icon-192.png","assets/app-icon-512.png","learn.css","hubs.css","rooms.js","rooms.css","focus.js","focus.css","membership.js"]){assert(fs.existsSync("dist/"+p));assert(sw.includes(p),"Offline asset "+p);}
